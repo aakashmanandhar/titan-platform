@@ -67,7 +67,9 @@ def download(url: str, dest: Path, max_age_hours: float = 20, attempts: int = 5,
         return dest
     part = dest.with_name(dest.name + ".part")
     s = session or requests.Session()
-    s.headers.setdefault("User-Agent", USER_AGENT)
+    # Always identify as Titan: requests' default "python-requests/x" agent is refused (HTTP 403)
+    # by Open Food Facts, and they ask every client to send a descriptive User-Agent.
+    s.headers["User-Agent"] = USER_AGENT
     for attempt in range(1, attempts + 1):
         offset = part.stat().st_size if part.exists() else 0
         headers = {"Range": f"bytes={offset}-"} if offset else {}

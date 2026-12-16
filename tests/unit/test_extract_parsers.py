@@ -188,7 +188,7 @@ class _Session:
     """First request drops after one chunk; the retry must resume with a Range header."""
 
     def __init__(self):
-        self.headers, self.range_headers = {}, []
+        self.headers, self.range_headers = {"User-Agent": "python-requests/2.34"}, []
 
     def get(self, url, headers=None, stream=True, timeout=None):
         self.range_headers.append((headers or {}).get("Range"))
@@ -203,6 +203,7 @@ def test_download_resumes_after_dropped_connection(tmp_path, monkeypatch):
     out = open_food_facts.download("https://x/y.csv.gz", tmp_path / "y.csv.gz", session=sess)
     assert out.read_bytes() == b"hello world"
     assert sess.range_headers == [None, "bytes=6-"]
+    assert sess.headers["User-Agent"].startswith("TitanPlatform/")     # never python-requests/x
     # a fresh cached copy is reused without any request
     open_food_facts.download("https://x/y.csv.gz", out, session=sess)
     assert len(sess.range_headers) == 2
