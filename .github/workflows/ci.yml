@@ -17,18 +17,19 @@ jobs:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: gitleaks (full git history)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose --exit-code 1 .
 
   vuln-scan:
     name: Vulnerability & IaC scan (Trivy)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: aquasecurity/trivy-action@master
         with:
           scan-type: fs
@@ -41,8 +42,8 @@ jobs:
     name: Lint (ruff incl. bandit rules) + pre-commit hooks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install ruff pre-commit
@@ -58,12 +59,12 @@ jobs:
       TITAN_DBT_TARGET: local
       MLFLOW_DISABLE_TELEMETRY: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e "orchestration[dev]" -r ml/requirements.txt -r rag/requirements.txt
+      - run: pip install -e "orchestration[dev]" -r ml/requirements.txt -r rag/requirements.txt -r api/requirements.txt -r mcp_server/requirements.txt
       - run: mkdir -p data
       - name: dbt deps + build (seeds, models, snapshots, tests)
         working-directory: dbt
@@ -74,7 +75,7 @@ jobs:
         run: pytest -q
       - name: RAG retrieval evals (quality gate)
         run: python rag/evals/run_evals.py --min-hit-rate 0.8
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: dbt-artifacts
@@ -87,8 +88,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -106,7 +107,7 @@ jobs:
       run:
         working-directory: infra/terraform
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: hashicorp/setup-terraform@v3
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
