@@ -1,0 +1,23 @@
+version: 2
+
+# Bronze sources are read through the engine-agnostic `bronze()` macro (Parquet locally, the UC
+# landing volume on Databricks). They are declared here for lineage: each staging model carries a
+# `-- depends_on: source(...)` hint, and the meta below maps each source to its Dagster asset.
+sources:
+  - name: bronze
+    description: Immutable source snapshots landed by Dagster.
+    tables:
+      - name: off_protein_powders
+        meta: {dagster: {asset_key: ["bronze_off_protein_powders"]}}
+      - name: off_prices
+        meta: {dagster: {asset_key: ["bronze_off_prices"]}}
+      - name: nhanes_demo
+        meta: {dagster: {asset_key: ["bronze_nhanes_demographics"]}}
+      - name: nhanes_bmx
+        meta: {dagster: {asset_key: ["bronze_nhanes_body_measures"]}}
+      - name: nhanes_dxa
+        meta: {dagster: {asset_key: ["bronze_nhanes_dxa"]}}
+      - name: wger_exercises
+        meta: {dagster: {asset_key: ["bronze_wger_exercises"]}}
+      - name: usda_foods
+        meta: {dagster: {asset_key: ["bronze_usda_foods"]}}

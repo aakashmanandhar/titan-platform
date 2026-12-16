@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: stg_off_protein_powders
+    description: >
+      Cleaned protein-powder products from Open Food Facts: one row per barcode, typed nutrients,
+      package/serving size parsed to grams, protein base classified from the ingredient list, and
+      certification claims extracted from label tags. Rows outside a plausible protein range are dropped.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - min_row_count: {arguments: {min_rows: 50}}
+      - macros_sum_plausible
+    columns:
+      - {name: product_code, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [unique, not_null], description: "EAN/UPC barcode (natural key)."}
+      - {name: product_name, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
+      - {name: brand, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: ingredients, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: image_front_url, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: quantity, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: package_g, data_type: double, data_tests: [{in_range: {arguments: {min_value: 10, max_value: 10000}}}]}
+      - {name: serving_g, data_type: double, data_tests: [{in_range: {arguments: {min_value: 1, max_value: 200}}}]}
+      - {name: energy_kcal_100g, data_type: double, data_tests: [{in_range: {arguments: {min_value: 0, max_value: 900}}}]}
+      - {name: protein_g_100g, data_type: double, data_tests: [not_null, {in_range: {arguments: {min_value: 40, max_value: 100}}}]}
+      - {name: carbs_g_100g, data_type: double}
+      - {name: sugars_g_100g, data_type: double, data_tests: [{in_range: {arguments: {min_value: 0, max_value: 100}}}]}
+      - {name: fat_g_100g, data_type: double}
+      - {name: salt_g_100g, data_type: double}
+      - name: protein_type
+        data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('protein_types'), field: protein_type}}
+      - {name: is_vegan, data_type: boolean}
+      - {name: label_claims_informed_sport, data_type: boolean}
+      - {name: label_claims_informed_choice, data_type: boolean}
+      - {name: label_claims_nsf_sport, data_type: boolean}
+      - {name: ingested_at, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+
+  - name: stg_off_prices
+    description: Latest EUR shelf price per product from Open Prices.
+    columns:
+      - {name: product_code, data_tests: [unique, not_null]}
+      - {name: price, data_tests: [{in_range: {arguments: {min_value: 0.5, max_value: 500}}}]}
+
+  - name: stg_nhanes_participants
+    description: >
+      NHANES 2011-2018 adults (18-59) with a valid whole-body DXA scan, joined with body measures
+      and demographics. De-identified public survey data; only model-relevant columns are kept.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - min_row_count: {arguments: {min_rows: 1000}}
+      - elementary.schema_changes:
+          config: {enabled: "{{ target.type != 'duckdb' }}", severity: warn}
+    columns:
+      - {name: participant_id, data_type: bigint, data_tests: [not_null]}
+      - {name: survey_cycle, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
+      - {name: sex, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [{accepted_values: {arguments: {values: ['male', 'female']}}}]}
+      - {name: age_years, data_type: int, data_tests: [{in_range: {arguments: {min_value: 18, max_value: 59}}}]}
+      - {name: height_cm, data_type: double, data_tests: [{in_range: {arguments: {min_value: 120, max_value: 220}}}]}
+      - {name: weight_kg, data_type: double, data_tests: [{in_range: {arguments: {min_value: 30, max_value: 250}}}]}
+      - {name: bmi, data_type: double, data_tests: [{in_range: {arguments: {min_value: 12, max_value: 80}}}]}
+      - {name: waist_cm, data_type: double, data_tests: [{in_range: {arguments: {min_value: 40, max_value: 200}}}]}
+      - {name: hip_cm, data_type: double}
+      - {name: body_fat_pct, data_type: double, data_tests: [not_null, {in_range: {arguments: {min_value: 2, max_value: 70}}}]}
+      - {name: fat_mass_kg, data_type: double}
+      - {name: lean_mass_kg, data_type: double}
+      - {name: exam_weight, data_type: double}
+
+  - name: stg_wger_exercises
+    columns:
+      - {name: exercise_id, data_tests: [unique, not_null]}
+      - {name: exercise_name, data_tests: [not_null]}
+
+  - name: stg_usda_foods
+    columns:
+      - {name: fdc_id, data_tests: [unique, not_null]}
+      - {name: protein_g_100g, data_tests: [{in_range: {arguments: {min_value: 0, max_value: 100}}}]}

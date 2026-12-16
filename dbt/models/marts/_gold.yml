@@ -1,0 +1,113 @@
+version: 2
+
+models:
+  - name: fct_protein_powders
+    description: |
+      Protein Powder Scorecard. One row per product. **Titan Score (0-100)** is a transparent,
+      rules-based score:
+
+      | Component | Weight | Scale |
+      |---|---|---|
+      | Protein density | 35% | 50 g/100 g → 0, 90 g/100 g → 1 |
+      | Protein quality | 25% | DIAAS (capped at 1) or PDCAAS of the protein base; 0.6 if unknown |
+      | Low sugar | 15% | 0 g → 1, ≥ 10 g/100 g → 0 |
+      | Certification | 25% | verified in registry → 1, label claim only → 0.5, none → 0 |
+      | Amino-spiking penalty | −15 pts | free amino acids listed with a protein base of quality < 0.9 |
+
+      Price is deliberately **not** in the score (coverage is partial); it is reported separately as
+      cost per 25 g of protein. "label_claimed" means the Open Food Facts label tags mention a
+      programme; it is not independently verified. Always check the lot on the programme's site.
+    config:
+      contract: {enforced: true}
+    data_tests:
+      - min_row_count: {arguments: {min_rows: 50}}
+      # Elementary anomaly detection (lakehouse targets only): learns normal behaviour from history.
+      - elementary.volume_anomalies:
+          config: {enabled: "{{ target.type != 'duckdb' }}", severity: warn}
+          arguments: {timestamp_column: ingested_at, time_bucket: {period: day, count: 7}}
+      - elementary.schema_changes:
+          config: {enabled: "{{ target.type != 'duckdb' }}", severity: warn}
+      - elementary.column_anomalies:
+          config: {enabled: "{{ target.type != 'duckdb' }}", severity: warn}
+          arguments: {column_anomalies: [null_count, average], timestamp_column: ingested_at}
+    columns:
+      - {name: product_code, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [unique, not_null]}
+      - {name: brand_key, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: product_name, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
+      - {name: brand, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: protein_type, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
+      - {name: image_front_url, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: package_g, data_type: double}
+      - {name: serving_g, data_type: double}
+      - {name: energy_kcal_100g, data_type: double}
+      - {name: protein_g_100g, data_type: double, data_tests: [not_null]}
+      - {name: carbs_g_100g, data_type: double}
+      - {name: sugars_g_100g, data_type: double}
+      - {name: fat_g_100g, data_type: double}
+      - {name: salt_g_100g, data_type: double}
+      - {name: protein_g_per_serving, data_type: double}
+      - {name: kcal_per_25g_protein, data_type: double}
+      - {name: price_eur, data_type: double}
+      - {name: price_date, data_type: date}
+      - {name: cost_per_25g_protein_eur, data_type: double, data_tests: [{in_range: {arguments: {min_value: 0.05, max_value: 20}}}]}
+      - {name: is_vegan, data_type: boolean}
+      - {name: is_complete_protein, data_type: boolean}
+      - {name: quality_index, data_type: double}
+      - name: certification_status
+        data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ['verified', 'label_claimed', 'none']}}
+      - name: certification_program
+        data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"
+        data_tests:
+          - relationships: {arguments: {to: ref('certification_programs'), field: program_code}}
+      - {name: flag_amino_spiking, data_type: boolean}
+      - {name: flag_added_sugar, data_type: boolean}
+      - {name: flag_artificial_sweetener, data_type: boolean}
+      - {name: flag_thickeners, data_type: boolean}
+      - {name: score_protein_density, data_type: double}
+      - {name: score_protein_quality, data_type: double}
+      - {name: score_low_sugar, data_type: double}
+      - {name: score_certification, data_type: double}
+      - {name: titan_score, data_type: int, data_tests: [not_null, {in_range: {arguments: {min_value: 0, max_value: 100}}}]}
+      - {name: ingested_at, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+
+  - name: dim_protein_type
+    columns:
+      - {name: protein_type, data_tests: [unique, not_null]}
+      - {name: quality_index, data_tests: [{in_range: {arguments: {min_value: 0, max_value: 1}}}]}
+
+  - name: dim_certification_program
+    columns:
+      - {name: program_code, data_tests: [unique, not_null]}
+
+  - name: dim_brand
+    columns:
+      - {name: brand_key, data_tests: [unique, not_null]}
+
+  - name: fct_food_protein_sources
+    description: USDA whole foods ranked by protein per 100 kcal (diet planner + food-vs-powder comparison).
+    columns:
+      - {name: fdc_id, data_tests: [unique, not_null]}
+      - {name: origin, data_tests: [{accepted_values: {arguments: {values: ['plant', 'animal']}}}]}
+
+  - name: dim_exercise
+    columns:
+      - {name: exercise_id, data_tests: [unique, not_null]}
+
+  - name: bridge_exercise_muscle
+    columns:
+      - name: exercise_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_exercise'), field: exercise_id}}
+
+  - name: agg_powder_market
+    columns:
+      - {name: protein_type, data_tests: [unique, not_null]}
+
+  - name: ml_body_composition_training
+    description: Feature table for the body-fat estimator (label = DXA body fat %). Deterministic 80/20 split.
+    columns:
+      - {name: participant_id, data_tests: [unique, not_null]}
+      - {name: split, data_tests: [{accepted_values: {arguments: {values: ['train', 'test']}}}]}

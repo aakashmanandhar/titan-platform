@@ -47,3 +47,4 @@ mlruns/
 data/
 *.duckdb
 *.duckdb.wal
+dbt/.user.yml

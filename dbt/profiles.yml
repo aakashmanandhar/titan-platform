@@ -1,0 +1,24 @@
+# No secrets here: everything sensitive comes from environment variables.
+titan:
+  target: "{{ env_var('TITAN_DBT_TARGET', 'local') }}"
+  outputs:
+    local:                       # laptop + CI: DuckDB over the bronze Parquet landing zone
+      type: duckdb
+      path: "{{ env_var('TITAN_DUCKDB_PATH', '../data/titan.duckdb') }}"
+      threads: 4
+    dev:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: titan_dev
+      schema: default
+      threads: 4
+    prod:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') | replace('https://', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: titan
+      schema: default
+      threads: 4

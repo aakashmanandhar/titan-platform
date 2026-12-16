@@ -13,7 +13,7 @@ from dagster import (
 )
 
 from ..config import get_settings
-from ..extract import nhanes, open_food_facts, usda, wger
+from ..extract import nhanes, open_food_facts, open_prices, usda, wger
 from ..extract.http import RateLimitedSession
 from ..resources import LakeResource
 
@@ -42,6 +42,18 @@ def _land(context: AssetExecutionContext, lake: LakeResource, source: str,
 def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResource):
     df = open_food_facts.extract(_session(6.5))
     return _land(context, lake, "off_protein_powders", df)
+
+
+@asset(group_name=GROUP, compute_kind="python", deps=[bronze_off_protein_powders],
+       description="Shelf prices for the ingested powders from Open Prices (ODbL). Optional source.")
+def bronze_off_prices(context: AssetExecutionContext, lake: LakeResource):
+    products = get_settings().lake_dir / "bronze" / "off_protein_powders" / "latest.parquet"
+    codes = pd.read_parquet(products, columns=["code"])["code"].dropna().unique().tolist()
+    df = open_prices.extract(_session(0.5), codes)
+    if df.empty:
+        context.log.warning("Open Prices returned no prices; cost metrics will be null downstream")
+        return MaterializeResult(metadata={"rows": 0})
+    return _land(context, lake, "off_prices", df)
 
 
 @asset(group_name=GROUP, compute_kind="python",
@@ -77,6 +89,7 @@ def bronze_usda_foods(context: AssetExecutionContext, lake: LakeResource):
 
 BRONZE_ASSETS = [
     bronze_off_protein_powders,
+    bronze_off_prices,
     bronze_nhanes_dxa,
     bronze_nhanes_body_measures,
     bronze_nhanes_demographics,

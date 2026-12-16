@@ -1,0 +1,15 @@
+protein_type,display_name,origin,is_complete_protein,pdcaas,diaas,quality_source
+whey_isolate,Whey protein isolate,dairy,true,1.00,1.09,"PDCAAS: FAO/WHO method (truncated at 1.0); DIAAS: Rutherfurd et al. 2015, J Nutr 145(2):372-9"
+whey_concentrate,Whey protein concentrate,dairy,true,1.00,0.97,"PDCAAS: FAO/WHO method; DIAAS: Rutherfurd et al. 2015, J Nutr"
+casein,Casein,dairy,true,1.00,,"PDCAAS: FAO/WHO method; DIAAS varies by study"
+milk_protein,Milk protein,dairy,true,1.00,1.18,"DIAAS (milk protein concentrate): Rutherfurd et al. 2015, J Nutr"
+egg,Egg white protein,animal,true,1.00,,"PDCAAS: FAO/WHO method"
+beef,Beef protein isolate,animal,true,,,"No widely agreed reference score"
+soy,Soy protein isolate,plant,true,1.00,0.90,"DIAAS: Rutherfurd et al. 2015, J Nutr"
+pea,Pea protein,plant,false,0.82,0.82,"Pea protein concentrate: Rutherfurd et al. 2015, J Nutr"
+rice,Rice protein,plant,false,0.47,0.37,"Rice protein concentrate: Rutherfurd et al. 2015, J Nutr"
+hemp,Hemp protein,plant,false,,,"No widely agreed reference score"
+plant_blend,Plant protein blend,plant,true,,,"Depends on the blend ratio"
+dairy_blend,Dairy protein blend,dairy,true,1.00,,"Blend of dairy proteins"
+mixed_blend,Mixed animal/plant blend,mixed,true,,,"Depends on the blend ratio"
+unknown,Unknown,unknown,,,,

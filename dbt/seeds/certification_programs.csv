@@ -1,0 +1,6 @@
+program_code,program_name,operator,scope,lot_lookup_url,recommended_by_usada
+nsf_certified_for_sport,NSF Certified for Sport,NSF,"Label-content verification, banned-substance screening, contaminant testing, facility audits",https://www.nsfsport.com/certified-products/,true
+informed_sport,Informed Sport,LGC,"Every batch tested for banned substances before release; ongoing blind testing",https://sport.wetestyoutrust.com/supplement-search,true
+informed_choice,Informed Choice,LGC,"Regular banned-substance testing with monthly blind retail sampling",https://choice.wetestyoutrust.com/supplement-search,false
+bscg,BSCG Certified Drug Free,Banned Substances Control Group,"Banned-substance and drug testing of supplements",https://www.bscg.org/certified-products/,true
+eurofins_clean_sport,Eurofins Clean Sport Certified,Eurofins,"Banned-substance testing of supplements",https://www.eurofins.com/,true

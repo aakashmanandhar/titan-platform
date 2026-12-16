@@ -1,0 +1,5 @@
+flag_code,pattern,severity,explanation
+amino_spiking,"(glycine|taurine|l-glutamine|creatine|beta-alanine|l-leucine|bcaa)",warning,"Added free amino acids can inflate the protein figure measured by nitrogen tests (amino spiking). Only a concern when listed alongside a low-quality protein base."
+added_sugar,"(\bsugar\b|dextrose|maltodextrin|glucose syrup|fructose|sucrose)",info,"Contains added sugars or fast carbohydrates."
+artificial_sweetener,"(sucralose|acesulfame|aspartame|saccharin)",info,"Contains non-nutritive artificial sweeteners."
+thickeners,"(xanthan|carrageenan|guar gum|cellulose gum)",info,"Contains thickeners or gums."

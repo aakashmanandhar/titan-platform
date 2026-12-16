@@ -49,6 +49,34 @@ jobs:
       - run: ruff check .
       - run: pre-commit run --all-files --show-diff-on-failure
 
+  dbt-and-tests:
+    name: dbt build (DuckDB on fixtures) + pytest
+    runs-on: ubuntu-latest
+    env:
+      TITAN_LAKE_DIR: ${{ github.workspace }}/tests/fixtures/lake
+      TITAN_DUCKDB_PATH: ${{ github.workspace }}/data/titan_ci.duckdb
+      TITAN_DBT_TARGET: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e "orchestration[dev]"
+      - run: mkdir -p data
+      - name: dbt deps + build (seeds, models, snapshots, tests)
+        working-directory: dbt
+        run: |
+          dbt deps
+          dbt build --profiles-dir .
+      - name: pytest (unit + pipeline integration)
+        run: pytest -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dbt-artifacts
+          path: dbt/target/*.json
+
   terraform:
     name: Terraform fmt & validate
     runs-on: ubuntu-latest

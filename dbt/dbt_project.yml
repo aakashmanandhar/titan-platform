@@ -1,0 +1,51 @@
+name: titan
+version: "1.0.0"
+config-version: 2
+profile: titan
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Elementary observability runs against the lakehouse (Databricks), not the DuckDB CI engine.
+  disable_dbt_artifacts_autoupload: "{{ target.type == 'duckdb' }}"
+  disable_run_results: "{{ target.type == 'duckdb' }}"
+  disable_tests_results: "{{ target.type == 'duckdb' }}"
+  disable_dbt_invocation_autoupload: "{{ target.type == 'duckdb' }}"
+  # Ranges used by data tests and silver filters (documented, not magic numbers)
+  max_protein_g_100g: 100
+  min_powder_protein_g_100g: 40     # below this it is a meal replacement, not a protein powder
+  nhanes_min_age: 18
+  nhanes_max_age: 59                # whole-body DXA was only performed up to age 59 in 2011-2018
+
+models:
+  titan:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: silver
+      +materialized: table
+      +tags: ["silver"]
+    marts:
+      +schema: gold
+      +materialized: table
+      +tags: ["gold"]
+      ml:
+        +tags: ["gold", "ml"]
+
+  elementary:
+    +schema: elementary
+    +enabled: "{{ target.type != 'duckdb' }}"
+
+seeds:
+  titan:
+    +schema: silver
+    +tags: ["reference"]
+
+flags:
+  send_anonymous_usage_stats: false

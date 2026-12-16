@@ -1,0 +1,10 @@
+snapshots:
+  - name: snap_certification_registry
+    relation: ref('certification_registry')
+    description: SCD Type 2 history of verified certifications, so lapsed certifications stay auditable.
+    config:
+      schema: silver
+      unique_key: [brand, product_match, program_code]
+      strategy: check
+      check_cols: [source_url, verified_on, notes]
+      hard_deletes: new_record

@@ -9,20 +9,26 @@ from dagster import (
 )
 
 from .assets.bronze import BRONZE_ASSETS, BRONZE_CHECKS
+from .assets.dbt import dbt_resource, titan_dbt_assets
 from .resources import LakeResource
 
-ingest_job = define_asset_job("ingest_bronze", selection=AssetSelection.groups("bronze"))
+# Full refresh: ingest every source, then dbt build (silver -> gold, tests, snapshots).
+refresh_job = define_asset_job(
+    "titan_full_refresh",
+    selection=AssetSelection.groups("bronze") | AssetSelection.assets(titan_dbt_assets),
+)
+transform_job = define_asset_job("titan_transform", selection=AssetSelection.assets(titan_dbt_assets))
 
-weekly_ingest = ScheduleDefinition(
-    job=ingest_job,
+weekly_refresh = ScheduleDefinition(
+    job=refresh_job,
     cron_schedule="0 3 * * 1",          # Mondays 03:00 UTC
     default_status=DefaultScheduleStatus.RUNNING,
 )
 
 defs = Definitions(
-    assets=[*BRONZE_ASSETS],
+    assets=[*BRONZE_ASSETS, titan_dbt_assets],
     asset_checks=[*BRONZE_CHECKS],
-    jobs=[ingest_job],
-    schedules=[weekly_ingest],
-    resources={"lake": LakeResource()},
+    jobs=[refresh_job, transform_job],
+    schedules=[weekly_refresh],
+    resources={"lake": LakeResource(), "dbt": dbt_resource()},
 )

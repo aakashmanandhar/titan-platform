@@ -1,0 +1,25 @@
+version: 2
+
+seeds:
+  - name: protein_types
+    description: Protein bases with reference digestibility scores and their literature sources.
+    config:
+      column_types: {pdcaas: double, diaas: double, is_complete_protein: boolean}
+    columns:
+      - {name: protein_type, data_tests: [unique, not_null]}
+  - name: certification_programs
+    description: Third-party supplement certification programmes (USADA-recommended flag as of 2026).
+    columns:
+      - {name: program_code, data_tests: [unique, not_null]}
+  - name: certification_registry
+    description: >
+      Manually verified product certifications. Each row must cite the programme's public directory
+      page and the date it was checked. Tracked over time by snapshots/snap_certification_registry.sql.
+    config:
+      column_types: {brand: varchar, product_match: varchar, program_code: varchar, source_url: varchar, verified_on: date, notes: varchar}
+    columns:
+      - name: program_code
+        data_tests:
+          - relationships: {arguments: {to: ref('certification_programs'), field: program_code}}
+  - name: ingredient_flags
+    description: Regex patterns for ingredient red flags, with plain-language explanations shown in the app.
