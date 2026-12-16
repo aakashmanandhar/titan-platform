@@ -31,6 +31,11 @@ models:
         data_tests:
           - not_null
           - relationships: {arguments: {to: ref('protein_types'), field: protein_type}}
+      - name: protein_type_source
+        description: Where the protein base was detected - ingredients, product_name or none.
+        data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"
+        data_tests:
+          - accepted_values: {arguments: {values: ['ingredients', 'product_name', 'none']}}
       - {name: is_vegan, data_type: boolean}
       - {name: label_claims_informed_sport, data_type: boolean}
       - {name: label_claims_informed_choice, data_type: boolean}

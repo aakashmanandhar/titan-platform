@@ -86,6 +86,7 @@ select
     product_name,
     brand,
     protein_type,
+    protein_type_source,
     image_front_url,
     package_g,
     serving_g,

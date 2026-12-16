@@ -37,3 +37,9 @@
 {% macro has_tag(col, tag) -%}
   (('|' || coalesce({{ col }}, '') || '|') like '%|{{ tag }}|%')
 {%- endmacro %}
+
+{#- Portable "replace every match": DuckDB needs the 'g' flag, Spark/Databricks replaces all by default. -#}
+{% macro rx_replace_all(col, pattern, replacement) -%}
+  {%- if target.type == 'duckdb' -%}regexp_replace({{ col }}, '{{ pattern }}', '{{ replacement }}', 'g')
+  {%- else -%}regexp_replace({{ col }}, '{{ pattern }}', '{{ replacement }}'){%- endif -%}
+{%- endmacro %}

@@ -36,6 +36,7 @@ models:
       - {name: product_name, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
       - {name: brand, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
       - {name: protein_type, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
+      - {name: protein_type_source, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
       - {name: image_front_url, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
       - {name: package_g, data_type: double}
       - {name: serving_g, data_type: double}

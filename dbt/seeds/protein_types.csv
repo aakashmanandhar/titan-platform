@@ -12,4 +12,5 @@ hemp,Hemp protein,plant,false,,,"No widely agreed reference score"
 plant_blend,Plant protein blend,plant,true,,,"Depends on the blend ratio"
 dairy_blend,Dairy protein blend,dairy,true,1.00,,"Blend of dairy proteins"
 mixed_blend,Mixed animal/plant blend,mixed,true,,,"Depends on the blend ratio"
+collagen,Collagen peptides,animal,false,0.00,,"Collagen contains no tryptophan, so its PDCAAS is 0 (FAO/WHO method)"
 unknown,Unknown,unknown,,,,

@@ -37,54 +37,57 @@ typed as (
     where code is not null
 ),
 
+matchable as (
+    -- Emulsifiers (lecithin) and allergen-trace statements name soy/egg/milk without them being a
+    -- protein source, so they are removed before classification. The stored ingredients are untouched.
+    select
+        *,
+        {{ rx_replace_all(
+              rx_replace_all('ingredients',
+                  '(may contain|can contain|kann spuren|peut contenir|puede contener|pu[oò] contenere|kan sporen|traces? of|spuren von).*$',
+                  ''),
+              '[a-zäöüéè]*[ -]?l[eé]cith?in[a-z]*', ' ') }} as ingredients_for_matching
+    from typed
+),
+
 classified as (
     select
         *,
-        {{ rx('ingredients', 'whey[^,]*isolat') }}                    as has_whey_isolate,
-        {{ rx('ingredients', 'whey') }}                               as has_whey,
-        {{ rx('ingredients', 'casein|caseinat') }}                    as has_casein,
-        {{ rx('ingredients', 'milk protein') }}                       as has_milk_protein,
-        {{ rx('ingredients', 'egg') }}                                as has_egg,
-        {{ rx('ingredients', 'beef protein') }}                       as has_beef,
-        {{ rx('ingredients', '(^|[^a-z])soy|soja') }}                        as has_soy,
-        {{ rx('ingredients', '(^|[^a-z])pea([^a-z]|$)|erbsen') }}       as has_pea,
-        {{ rx('ingredients', 'rice protein|reisprotein') }}           as has_rice,
-        {{ rx('ingredients', 'hemp|hanf') }}                          as has_hemp
-    from typed
+        {{ protein_signals('ingredients_for_matching', 'ing_') }},
+        {{ protein_signals('product_name', 'nm_') }},
+        {{ rx('product_name', 'vegan|plant|v[eé]g[eé]tal|pflanzlich') }} as nm_plant
+    from matchable
+),
+
+typed_protein as (
+    select
+        *,
+        {{ protein_type_case('ing_') }} as ing_type,
+        {{ protein_type_case('nm_') }}  as nm_type
+    from classified
 ),
 
 final as (
     select
         *,
         case
-            when (cast(has_whey as int) + cast(has_casein as int) + cast(has_milk_protein as int)
-                  + cast(has_egg as int) + cast(has_beef as int)) > 0
-             and (cast(has_soy as int) + cast(has_pea as int) + cast(has_rice as int) + cast(has_hemp as int)) > 0
-                then 'mixed_blend'
-            when (cast(has_soy as int) + cast(has_pea as int) + cast(has_rice as int) + cast(has_hemp as int)) > 1
-                then 'plant_blend'
-            when (cast(has_whey as int) + cast(has_casein as int) + cast(has_milk_protein as int)) > 1
-                 and not has_whey_isolate
-                then 'dairy_blend'
-            when has_whey_isolate then 'whey_isolate'
-            when has_whey then 'whey_concentrate'
-            when has_casein then 'casein'
-            when has_milk_protein then 'milk_protein'
-            when has_egg then 'egg'
-            when has_beef then 'beef'
-            when has_soy then 'soy'
-            when has_pea then 'pea'
-            when has_rice then 'rice'
-            when has_hemp then 'hemp'
+            when ing_type <> 'unknown' then ing_type
+            when nm_type <> 'unknown' then nm_type
+            when nm_plant then 'plant_blend'
             else 'unknown'
         end                                                           as protein_type,
+        case
+            when ing_type <> 'unknown' then 'ingredients'
+            when nm_type <> 'unknown' or nm_plant then 'product_name'
+            else 'none'
+        end                                                           as protein_type_source,
         ({{ has_tag('labels_tags', 'en:vegan') }}
             or {{ has_tag('analysis_tags', 'en:vegan') }})            as is_vegan,
         (labels_tags like '%informed-sport%')                         as label_claims_informed_sport,
         (labels_tags like '%informed-choice%')                        as label_claims_informed_choice,
         (labels_tags like '%nsf%')                                    as label_claims_nsf_sport,
         row_number() over (partition by product_code order by ingested_at desc) as _rn
-    from classified
+    from typed_protein
 )
 
 select
@@ -104,6 +107,7 @@ select
     case when fat_g_100g between 0 and 100 then fat_g_100g end                   as fat_g_100g,
     case when salt_g_100g between 0 and 100 then salt_g_100g end                 as salt_g_100g,
     protein_type,
+    protein_type_source,
     is_vegan,
     label_claims_informed_sport,
     label_claims_informed_choice,
