@@ -4,14 +4,14 @@ import BodyFigure from "../components/BodyFigure";
 import ScoreBar, { scoreTone } from "../components/ScoreBar";
 import TopBar, { type ScreenProps } from "../components/TopBar";
 import { bmi, bmiCategory, rfm } from "../lib/body";
-import { useSnapshot, type MarketRow, type Powder } from "../lib/data";
+import { usePowderIndex, useSnapshot, type MarketRow } from "../lib/data";
 import { planCalories } from "../lib/energyBalance";
 import { eur, PROTEIN_LABEL } from "../lib/format";
 import { useProfile } from "../lib/profile";
 
 export default function Home({ go }: ScreenProps) {
   const { profile: p } = useProfile();
-  const powders = useSnapshot<Powder[]>("powders.json");
+  const powders = usePowderIndex();
   const market = useSnapshot<MarketRow[]>("market.json");
 
   const bf = p.bodyFatPct ?? Math.max(rfm(p.sex, p.heightCm, p.waistCm), 5);
@@ -78,7 +78,7 @@ export default function Home({ go }: ScreenProps) {
               <ScoreBar p={x} />
               <div>
                 <div className="name">{x.product_name}</div>
-                <div className="small muted">{x.brand ?? "Unknown brand"} · {eur(x.cost_per_25g_protein_eur)} per 25 g protein</div>
+                <div className="small muted">{x.brand ?? "Unknown brand"} · {x.cost_per_25g_protein_eur != null ? `${eur(x.cost_per_25g_protein_eur)} per 25 g protein` : `${x.protein_g_100g} g protein per 100 g`}</div>
               </div>
             </button>
           ))}
@@ -99,7 +99,7 @@ export default function Home({ go }: ScreenProps) {
               </div>
             ))}
           </div>
-          <p className="small muted" style={{ marginTop: 14 }}>Based on {marketRows.reduce((s, m) => s + m.products, 0).toLocaleString()} products from Open Food Facts.</p>
+          <p className="small muted" style={{ marginTop: 14 }}>Based on {marketRows.reduce((s, m) => s + m.products, 0).toLocaleString()} products from Open Food Facts. "Unknown" means neither the ingredients nor the name identify the protein.</p>
         </section>
       )}
 

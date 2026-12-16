@@ -58,7 +58,7 @@ def search_powders(query: str = "", vegan_only: bool = False, certified_only: bo
     """
     q = query.lower().strip()
     rows = []
-    for p in _snapshot("powders.json"):
+    for p in _snapshot("powders_full.json"):
         text = f"{p.get('product_name', '')} {p.get('brand', '')} {p.get('protein_type', '')}".lower()
         if q and not all(tok in text for tok in q.split()):
             continue
@@ -82,7 +82,7 @@ def check_certification(product_code: str) -> dict:
     Args:
         product_code: the product barcode.
     """
-    p = next((x for x in _snapshot("powders.json") if x["product_code"] == str(product_code)), None)
+    p = next((x for x in _snapshot("powders_full.json") if x["product_code"] == str(product_code)), None)
     if not p:
         return {"error": f"Product {product_code} is not in Titan's dataset."}
     programs = {c["program_code"]: c for c in _snapshot("certifications.json")}

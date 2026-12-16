@@ -30,11 +30,66 @@ export function useSnapshot<T>(name: string) {
   return state;
 }
 
+/** 32-bit FNV-1a with high bits folded in; must match ml/titan_ml/export.py::shard_of. */
+export function shardOf(code: string, shards = 64): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < code.length; i++) {
+    h ^= code.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return String(((h ^ (h >>> 16)) >>> 0) % shards).padStart(2, "0");
+}
+
+/** Fields shown in lists and search, from powders_index.json (columns + row arrays). */
+export interface PowderSummary {
+  product_code: string;
+  product_name: string;
+  brand: string | null;
+  protein_type: string;
+  titan_score: number;
+  cost_per_25g_protein_eur: number | null;
+  protein_g_100g: number;
+  is_vegan: boolean | null;
+  certification_status: "verified" | "label_claimed" | "none";
+  flag_amino_spiking: boolean;
+  score_protein_density: number;
+  score_protein_quality: number;
+  score_low_sugar: number;
+  score_certification: number;
+}
+
+export function usePowderIndex() {
+  const raw = useSnapshot<{ columns: string[]; items: unknown[][] }>("powders_index.json");
+  const [rows, setRows] = useState<PowderSummary[] | undefined>();
+  useEffect(() => {
+    if (!raw.data) return;
+    const { columns, items } = raw.data;
+    setRows(items.map((r) => Object.fromEntries(columns.map((c, i) => [c, r[i]])) as unknown as PowderSummary));
+  }, [raw.data]);
+  return { data: rows, loading: raw.loading || (!!raw.data && !rows), error: raw.error };
+}
+
+/** Full record for one product, loaded from its shard only when the product is opened. */
+export async function loadPowder(code: string): Promise<Powder | undefined> {
+  const shard = await loadSnapshot<Powder[]>(`powders/${shardOf(code)}.json`);
+  return shard.find((p) => p.product_code === code);
+}
+
+export interface Stats {
+  powders: number;
+  powders_with_price: number;
+  median_kcal_per_25g_protein: number | null;
+  protein_type_source: Record<string, number>;
+  powder_feed_quality: { records: number; accepted: number; rejected_protein_range: number; rejected_macros: number;
+    rejected_missing_name: number; energy_values_nulled: number; package_sizes_nulled: number; serving_sizes_nulled: number };
+}
+
 export interface Powder {
   product_code: string;
   product_name: string;
   brand: string | null;
   protein_type: string;
+  protein_type_source: "ingredients" | "product_name" | "none";
   image_front_url: string | null;
   package_g: number | null;
   serving_g: number | null;

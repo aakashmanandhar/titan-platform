@@ -41,8 +41,16 @@ def test_snapshots_are_complete_and_valid(tmp_path):
     phenotypes.run()
     meta = export.run()
     snap = Path(os.environ["TITAN_SNAPSHOT_DIR"])
-    powders = json.loads((snap / "powders.json").read_text())
-    assert meta["files"]["powders.json"] == len(powders) > 50
-    assert all(0 <= p["titan_score"] <= 100 for p in powders)
-    assert all("alternatives" in p for p in powders)
-    assert (snap / "phenotypes.json").exists()
+    index = json.loads((snap / "powders_index.json").read_text())
+    rows = [dict(zip(index["columns"], r, strict=True)) for r in index["items"]]
+    assert meta["files"]["powders_index.json"] == len(rows) > 50
+    assert all(0 <= r["titan_score"] <= 100 for r in rows)
+    # every product's detail is in exactly the shard the app will request
+    for r in rows[:25]:
+        shard = json.loads((snap / "powders" / f"{export.shard_of(r['product_code'])}.json").read_text())
+        detail = next(d for d in shard if d["product_code"] == r["product_code"])
+        assert "alternatives" in detail and detail["titan_score"] == r["titan_score"]
+    assert len(list((snap / "powders").glob("*.json"))) == export.SHARDS
+    stats = json.loads((snap / "stats.json").read_text())
+    assert stats["powder_feed_quality"]["accepted"] == len(rows)
+    assert (snap / "phenotypes.json").exists() and (snap / "powders_full.json").exists()

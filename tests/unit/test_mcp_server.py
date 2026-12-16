@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def snapshots(tmp_path_factory):
     """Build snapshots from the fixture warehouse if it exists, else a tiny hand-made one."""
     snap = tmp_path_factory.mktemp("snap")
-    (snap / "powders.json").write_text(json.dumps([
+    (snap / "powders_full.json").write_text(json.dumps([
         {"product_code": "1", "product_name": "Test Whey Isolate", "brand": "B", "protein_type": "whey_isolate",
          "titan_score": 80, "protein_g_100g": 88, "sugars_g_100g": 1, "cost_per_25g_protein_eur": 0.9,
          "certification_status": "label_claimed", "certification_program": "informed_sport",

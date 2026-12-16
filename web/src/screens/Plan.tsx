@@ -5,7 +5,7 @@ import CompositionChart from "../components/CompositionChart";
 import Segmented from "../components/Segmented";
 import TopBar, { type ScreenProps } from "../components/TopBar";
 import { rfm } from "../lib/body";
-import { useSnapshot, type Exercise, type Food, type Powder } from "../lib/data";
+import { useSnapshot, type Exercise, type Food, type Stats } from "../lib/data";
 import { planCalories, project, type Activity, type Goal } from "../lib/energyBalance";
 import { buildMeals, buildProgram } from "../lib/programs";
 import { useProfile } from "../lib/profile";
@@ -186,13 +186,12 @@ function Training({ goal }: { goal: Goal }) {
 
 function Meals({ proteinG, kcal, diet, onDiet }: { proteinG: number; kcal: number; diet: "any" | "vegetarian" | "vegan"; onDiet: (d: "any" | "vegetarian" | "vegan") => void }) {
   const foods = useSnapshot<Food[]>("foods.json");
-  const powders = useSnapshot<Powder[]>("powders.json");
+  const stats = useSnapshot<Stats>("stats.json");
   if (foods.loading) return <div className="skeleton" style={{ height: 240 }} />;
   if (!foods.data) return <p className="muted">Food data is being refreshed. Check back shortly.</p>;
   const meals = buildMeals(proteinG, foods.data, diet);
   const fromProtein = meals.reduce((s, m) => s + m.kcal, 0);
-  const pw = (powders.data ?? []).filter((x) => x.kcal_per_25g_protein);
-  const medianPowder = pw.length ? [...pw].sort((a, b) => a.kcal_per_25g_protein! - b.kcal_per_25g_protein!)[Math.floor(pw.length / 2)] : null;
+  const medianPowderKcal = stats.data?.median_kcal_per_25g_protein ?? null;
   return (
     <>
       <div className="chips" role="group" aria-label="Diet">
@@ -217,7 +216,7 @@ function Meals({ proteinG, kcal, diet, onDiet }: { proteinG: number; kcal: numbe
         <p className="small muted" style={{ marginBottom: 12 }}>Calories needed to get 25 g of protein.</p>
         <div style={{ display: "grid", gap: 10 }}>
           {[...foods.data.slice(0, 5).map((f) => ({ name: f.food_name.split(",")[0], kcal: Math.round((25 / f.protein_g_100g) * f.energy_kcal_100g) })),
-            ...(medianPowder ? [{ name: "Typical protein powder", kcal: Math.round(medianPowder.kcal_per_25g_protein!) }] : [])]
+            ...(medianPowderKcal ? [{ name: "Typical protein powder", kcal: Math.round(medianPowderKcal) }] : [])]
             .sort((a, b) => a.kcal - b.kcal)
             .map((r) => (
               <div key={r.name} style={{ display: "grid", gridTemplateColumns: "minmax(110px, 180px) 1fr 64px", gap: 12, alignItems: "center" }}>

@@ -1,4 +1,4 @@
-import type { Powder } from "../lib/data";
+import type { PowderSummary } from "../lib/data";
 
 // The Titan Score drawn as its four weighted components, so the number is never a black box.
 export const COMPONENTS = [
@@ -8,7 +8,7 @@ export const COMPONENTS = [
   { key: "score_certification", label: "Certification", weight: 25, color: "var(--action)" },
 ] as const;
 
-export default function ScoreBar({ p, height = 8 }: { p: Powder; height?: number }) {
+export default function ScoreBar({ p, height = 8 }: { p: PowderSummary; height?: number }) {
   return (
     <div style={{ display: "flex", gap: 2, height, borderRadius: height, overflow: "hidden", background: "var(--surface-2)" }}
       role="img" aria-label={`Titan Score ${p.titan_score} of 100`}>
