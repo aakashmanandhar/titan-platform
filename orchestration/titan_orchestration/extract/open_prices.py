@@ -13,6 +13,8 @@ import pandas as pd
 from .http import RateLimitedSession
 
 URL = "https://prices.openfoodfacts.org/api/v1/prices"
+SCHEMA = {"price_id": "Int64", "product_code": "string", "price": "float64", "price_is_discounted": "boolean",
+          "price_per": "string", "currency": "string", "price_date": "string", "country": "string"}
 
 
 def flatten(item: dict) -> dict:

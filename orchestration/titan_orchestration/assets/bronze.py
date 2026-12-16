@@ -1,6 +1,8 @@
 """Bronze ingestion assets. One asset per source; each run lands an immutable Parquet snapshot."""
 
 
+import os
+
 import pandas as pd
 from dagster import (
     AssetCheckResult,
@@ -47,15 +49,23 @@ def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResourc
 
 
 @asset(group_name=GROUP, compute_kind="python", deps=[bronze_off_protein_powders],
-       description="Shelf prices for the ingested powders from Open Prices (ODbL). Optional source.")
+       description="Shelf prices for the most complete powders from Open Prices (ODbL). Optional, partial.")
 def bronze_off_prices(context: AssetExecutionContext, lake: LakeResource):
-    products = get_settings().lake_dir / "bronze" / "off_protein_powders" / "latest.parquet"
-    codes = pd.read_parquet(products, columns=["code"])["code"].dropna().unique().tolist()
-    df = open_prices.extract(_session(0.5), codes)
+    products = pd.read_parquet(get_settings().lake_dir / "bronze" / "off_protein_powders" / "latest.parquet",
+                               columns=["code", "protein_g_100g", "completeness"])
+    # Open Prices has no bulk filter by category, so prices are fetched per barcode. To keep the run
+    # bounded, only real powders (40-100 g protein/100 g) are queried, most complete records first.
+    max_products = int(os.getenv("TITAN_OFF_PRICES_MAX_PRODUCTS", "800"))
+    candidates = (products[pd.to_numeric(products["protein_g_100g"], errors="coerce").between(40, 100)]
+                  .sort_values("completeness", ascending=False)["code"].dropna().unique()[:max_products])
+    df = open_prices.extract(_session(0.5), candidates.tolist())
     if df.empty:
+        # land a typed, empty snapshot so downstream models still build (cost metrics stay null)
+        df = pd.DataFrame({c: pd.Series(dtype=t) for c, t in open_prices.SCHEMA.items()})
         context.log.warning("Open Prices returned no prices; cost metrics will be null downstream")
-        return MaterializeResult(metadata={"rows": 0})
-    return _land(context, lake, "off_prices", df)
+    info = lake.write_bronze("off_prices", df, context.run_id)
+    return MaterializeResult(metadata={"rows": info["rows"], "products_queried": len(candidates),
+                                       "location": info["location"]})
 
 
 @asset(group_name=GROUP, compute_kind="python",
