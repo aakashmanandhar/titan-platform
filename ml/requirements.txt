@@ -1,0 +1,6 @@
+scikit-learn>=1.5
+mlflow>=3.0
+pandas>=2.2
+duckdb>=1.1
+joblib>=1.4
+databricks-sql-connector>=3.4

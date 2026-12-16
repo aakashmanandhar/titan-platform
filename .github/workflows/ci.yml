@@ -56,13 +56,14 @@ jobs:
       TITAN_LAKE_DIR: ${{ github.workspace }}/tests/fixtures/lake
       TITAN_DUCKDB_PATH: ${{ github.workspace }}/data/titan_ci.duckdb
       TITAN_DBT_TARGET: local
+      MLFLOW_DISABLE_TELEMETRY: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -e "orchestration[dev]"
+      - run: pip install -e "orchestration[dev]" -r ml/requirements.txt
       - run: mkdir -p data
       - name: dbt deps + build (seeds, models, snapshots, tests)
         working-directory: dbt
