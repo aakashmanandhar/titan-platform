@@ -13,6 +13,7 @@ from .assets.dbt import dbt_resource, titan_dbt_assets
 from .assets.ml import ML_ASSETS
 from .assets.rag import rag_knowledge_base
 from .resources import LakeResource
+from .sensors import self_healing_triage
 
 # Full refresh: ingest every source, then dbt build (silver -> gold, tests, snapshots).
 refresh_job = define_asset_job(
@@ -32,5 +33,6 @@ defs = Definitions(
     asset_checks=[*BRONZE_CHECKS],
     jobs=[refresh_job, transform_job],
     schedules=[weekly_refresh],
+    sensors=[self_healing_triage],
     resources={"lake": LakeResource(), "dbt": dbt_resource()},
 )
