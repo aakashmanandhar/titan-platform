@@ -1,0 +1,12 @@
+# Dagster instance: run/event/schedule storage in Postgres (shared with pgvector, separate schema).
+storage:
+  postgres:
+    postgres_url:
+      env: DAGSTER_PG_URL
+run_coordinator:
+  module: dagster.core.run_coordinator
+  class: QueuedRunCoordinator
+  config:
+    max_concurrent_runs: 1          # small VPS: one run at a time
+telemetry:
+  enabled: false

@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+secrets/
+data/
+**/__pycache__
+**/node_modules
+web/dist
+dbt/target
+dbt/dbt_packages
+mlruns
+*.duckdb

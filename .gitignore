@@ -49,3 +49,5 @@ data/
 *.duckdb.wal
 dbt/.user.yml
 mlflow.db
+
+secrets/
