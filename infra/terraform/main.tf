@@ -55,3 +55,20 @@ resource "databricks_grants" "pipeline_schemas" {
     privileges = ["USE_SCHEMA", "CREATE_TABLE", "CREATE_VIEW", "CREATE_FUNCTION", "MODIFY", "SELECT"]
   }
 }
+
+# Landing volume for immutable bronze Parquet snapshots written by Dagster.
+resource "databricks_volume" "landing" {
+  name         = "landing"
+  catalog_name = databricks_catalog.titan.name
+  schema_name  = databricks_schema.layer["bronze"].name
+  volume_type  = "MANAGED"
+  comment      = "Raw source snapshots (Parquet), one folder per source."
+}
+
+resource "databricks_grants" "landing" {
+  volume = databricks_volume.landing.id
+  grant {
+    principal  = var.pipeline_principal
+    privileges = ["READ_VOLUME", "WRITE_VOLUME"]
+  }
+}

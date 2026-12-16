@@ -42,3 +42,8 @@ mlruns/
 .DS_Store
 .vscode/
 .idea/
+
+# --- Local lake / DuckDB (generated) ---
+data/
+*.duckdb
+*.duckdb.wal
