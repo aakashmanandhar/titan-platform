@@ -12,7 +12,7 @@ Protein-powder intelligence · body-composition ML · evidence-grounded AI coach
 
 ---
 
-> **Status:** under active construction. This README grows with each milestone.
+> **Status:** platform, pipeline, ML, RAG, MCP, API and web app built; first production data load pending.
 
 ## What it does
 - **Protein Powder Scorecard**: ranks powders on cost per 25 g protein, protein density, added sugar,
@@ -39,6 +39,23 @@ Protein-powder intelligence · body-composition ML · evidence-grounded AI coach
 | Serving | Gold JSON snapshots + stateless FastAPI |
 | Web | React (Vite) · mobile-first app shell |
 | Infra | Terraform · Docker · nginx on a VPS |
+
+## Run it locally
+
+```bash
+cp .env.example .env                                   # TITAN_ENGINE=duckdb needs no credentials
+pip install -e "orchestration[dev]" -r ml/requirements.txt -r rag/requirements.txt -r api/requirements.txt
+dagster dev -m titan_orchestration.definitions         # materialise "titan_full_refresh"
+uvicorn titan_api.main:app --app-dir api --port 8000   # API
+cd web && npm ci && npm run dev                        # http://localhost:5173/titan/
+```
+
+CI-style run without network or credentials (synthetic fixtures):
+
+```bash
+cd dbt && TITAN_LAKE_DIR=../tests/fixtures/lake dbt build --profiles-dir . && cd .. && pytest -q
+python rag/evals/run_evals.py --min-hit-rate 0.8
+```
 
 ## Repository layout
 ```
