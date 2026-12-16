@@ -43,8 +43,8 @@ def _land(context: AssetExecutionContext, lake: LakeResource, source: str,
 @asset(group_name=GROUP, compute_kind="python",
        description="Protein-powder products from the Open Food Facts bulk export (ODbL).")
 def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResource):
-    # Official bulk export (Parquet) read with DuckDB: filter and columns pushed down into the scan.
-    df = open_food_facts.extract()
+    # Official bulk export: downloaded once (resumable, cached), then scanned locally with DuckDB.
+    df = open_food_facts.extract(cache_dir=get_settings().lake_dir / "_downloads")
     return _land(context, lake, "off_protein_powders", df)
 
 

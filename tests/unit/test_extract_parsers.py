@@ -89,12 +89,12 @@ COPY (
 """
 
 
-def test_off_export_extract_filters_pivots_and_dedupes(tmp_path):
+def test_off_parquet_export_filters_pivots_and_dedupes(tmp_path):
     import duckdb
 
     path = tmp_path / "food.parquet"
     duckdb.connect().execute(OFF_FIXTURE_SQL.replace("{path}", str(path)))
-    df = open_food_facts.extract(source=str(path))
+    df = open_food_facts.extract(source=str(path), mode="hf")
 
     assert sorted(df["code"]) == ["0123456789012", "76543210"]          # category filter + dedupe
     whey = df.set_index("code").loc["0123456789012"]
@@ -113,3 +113,96 @@ def test_off_export_extract_filters_pivots_and_dedupes(tmp_path):
 def test_off_image_folder_rules():
     assert open_food_facts.image_folder("3017620422003") == "301/762/042/2003"
     assert open_food_facts.image_folder("12345678") == "12345678"
+
+
+CSV_HEADER = ["code", "product_name", "brands", "quantity", "serving_size", "serving_quantity",
+              "categories_tags", "labels_tags", "countries_tags", "ingredients_text",
+              "ingredients_analysis_tags", "nutriscore_grade", "nova_group", "image_url",
+              "last_modified_t", "completeness", "energy-kcal_100g", "proteins_100g", "sugars_100g",
+              "fat_100g", "carbohydrates_100g", "proteins_serving", "unrelated_column"]
+CSV_ROWS = [
+    ["0123456789012", "Whey Isolate Vanilla", "Acme", "1 kg", "30 g", "30",
+     "en:dietary-supplements,en:protein-powders", "en:informed-sport,en:gluten-free", "en:germany",
+     "whey protein isolate, cocoa", "en:vegetarian", "", "4", "https://img/1.jpg", "1700000000", "0.8",
+     "370", "86", "1.2", "1.5", "5", "25.8", "x"],
+    ["0123456789012", "Old name", "Acme", "1 kg", "", "", "en:protein-powders", "", "", "", "", "", "",
+     "", "1600000000", "0.5", "", "80", "", "", "", "", "x"],
+    ["4000000000001", "Chocolate bar", "Other", "100 g", "", "", "en:chocolates", "", "", "", "", "e",
+     "4", "", "1700000000", "0.9", "530", "6", "50", "30", "60", "", "x"],
+    ["76543210", "Erbsenprotein", "Planta", "500 g", "", "", "en:protein-powders", "en:vegan", "", "",
+     "en:vegan", "", "", "", "1650000000", "0.6", "", "not-a-number", "", "", "", "", "x"],
+]
+
+
+def test_off_csv_export_filters_maps_and_dedupes(tmp_path):
+    import gzip
+
+    path = tmp_path / "products.csv.gz"
+    with gzip.open(path, "wt", encoding="utf-8") as fh:
+        for row in [CSV_HEADER, *CSV_ROWS]:
+            fh.write("\t".join(row) + "\n")
+    df = open_food_facts.extract(source=str(path), mode="csv")
+
+    assert list(df.columns) == open_food_facts.OUTPUT_COLUMNS
+    assert sorted(df["code"]) == ["0123456789012", "76543210"]          # category filter + dedupe
+    whey = df.set_index("code").loc["0123456789012"]
+    assert whey["product_name"] == "Whey Isolate Vanilla"                 # newest record kept
+    assert whey["protein_g_100g"] == 86.0 and whey["carbs_g_100g"] == 5.0
+    assert whey["protein_g_serving"] == pytest.approx(25.8) and whey["serving_quantity"] == 30.0
+    assert whey["labels_tags"] == "en:informed-sport|en:gluten-free"     # comma lists -> pipe lists
+    assert whey["image_front_url"] == "https://img/1.jpg"
+    assert pd.isna(whey["allergens_tags"])                               # absent column -> null
+    assert pd.isna(df.set_index("code").loc["76543210", "protein_g_100g"])  # bad number -> null
+
+
+def test_off_csv_missing_required_column_fails_loudly(tmp_path):
+    path = tmp_path / "bad.csv"
+    path.write_text("code\tproduct_name\n1\tx\n")
+    with pytest.raises(ValueError, match="missing required columns"):
+        open_food_facts.extract(source=str(path), mode="csv")
+
+
+class _Resp:
+    def __init__(self, status, chunks, fail_after=None):
+        self.status_code, self._chunks, self._fail_after = status, chunks, fail_after
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, chunk_size):
+        import requests
+
+        for i, c in enumerate(self._chunks):
+            if self._fail_after is not None and i == self._fail_after:
+                raise requests.ConnectionError("dropped")
+            yield c
+
+
+class _Session:
+    """First request drops after one chunk; the retry must resume with a Range header."""
+
+    def __init__(self):
+        self.headers, self.range_headers = {}, []
+
+    def get(self, url, headers=None, stream=True, timeout=None):
+        self.range_headers.append((headers or {}).get("Range"))
+        if len(self.range_headers) == 1:
+            return _Resp(200, [b"hello ", b"world"], fail_after=1)
+        return _Resp(206, [b"world"])
+
+
+def test_download_resumes_after_dropped_connection(tmp_path, monkeypatch):
+    monkeypatch.setattr(open_food_facts.time, "sleep", lambda s: None)
+    sess = _Session()
+    out = open_food_facts.download("https://x/y.csv.gz", tmp_path / "y.csv.gz", session=sess)
+    assert out.read_bytes() == b"hello world"
+    assert sess.range_headers == [None, "bytes=6-"]
+    # a fresh cached copy is reused without any request
+    open_food_facts.download("https://x/y.csv.gz", out, session=sess)
+    assert len(sess.range_headers) == 2

@@ -12,7 +12,7 @@ dagster dev -m titan_orchestration.definitions
 
 | Asset | Source | Licence |
 |---|---|---|
-| `bronze_off_protein_powders` | Open Food Facts daily Parquet export (Hugging Face), read with DuckDB, category `en:protein-powders` | ODbL |
+| `bronze_off_protein_powders` | Open Food Facts daily CSV export (single resumable download, cached), scanned with DuckDB; optional Hugging Face Parquet with `HF_TOKEN` | ODbL |
 | `bronze_nhanes_dxa` / `_body_measures` / `_demographics` | CDC NHANES 2011-2018 | Public domain |
 | `bronze_wger_exercises` | wger exerciseinfo API | CC-BY-SA |
 | `bronze_usda_foods` | USDA FoodData Central (Foundation + SR Legacy) | Public domain |
