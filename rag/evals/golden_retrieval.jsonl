@@ -1,0 +1,16 @@
+{"question": "Why is price not included in the Titan Score?", "expected_doc": "titan:titan-score"}
+{"question": "How much does protein density count towards the score?", "expected_doc": "titan:titan-score"}
+{"question": "How can I check that my tub of protein is really NSF certified?", "expected_doc": "titan:certifications"}
+{"question": "What does label claimed mean?", "expected_doc": "titan:certifications"}
+{"question": "Which programme tests every batch before release?", "expected_doc": "titan:certifications"}
+{"question": "What is protein spiking with glycine and taurine?", "expected_doc": "titan:amino-spiking"}
+{"question": "Why does nitrogen testing overestimate protein?", "expected_doc": "titan:amino-spiking"}
+{"question": "What data was the body fat model trained on?", "expected_doc": "titan:body-fat-estimator"}
+{"question": "Is the body fat estimate valid for teenagers?", "expected_doc": "titan:body-fat-estimator"}
+{"question": "Why does my weight loss slow down over time?", "expected_doc": "titan:energy-balance"}
+{"question": "Is 3500 kcal really one pound of fat?", "expected_doc": "titan:energy-balance"}
+{"question": "What is the lowest calorie intake Titan will plan?", "expected_doc": "titan:energy-balance"}
+{"question": "Can a muscular person have an overweight BMI?", "expected_doc": "titan:bmi"}
+{"question": "What are the BMI categories?", "expected_doc": "titan:bmi"}
+{"question": "Do you store my weight on your servers?", "expected_doc": "titan:privacy"}
+{"question": "What does the AI coach send to the language model?", "expected_doc": "titan:privacy"}
