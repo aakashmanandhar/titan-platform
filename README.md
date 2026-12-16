@@ -50,6 +50,12 @@ uvicorn titan_api.main:app --app-dir api --port 8000   # API
 cd web && npm ci && npm run dev                        # http://localhost:5173/titan/
 ```
 
+Full local refresh on real data (ingest, dbt build, models, web snapshots, summary):
+
+```bash
+scripts/local_refresh.sh            # add --skip-ingest to rebuild from the last bronze snapshots
+```
+
 CI-style run without network or credentials (synthetic fixtures):
 
 ```bash
