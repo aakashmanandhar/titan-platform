@@ -32,7 +32,7 @@ models:
           arguments: {column_anomalies: [null_count, average], timestamp_column: ingested_at}
     columns:
       - {name: product_code, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [unique, not_null]}
-      - {name: brand_key, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
+      - {name: brand_key, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [{relationships: {arguments: {to: ref('dim_brand'), field: brand_key}}}]}
       - {name: product_name, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}
       - {name: brand, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
       - {name: protein_type, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}", data_tests: [not_null]}

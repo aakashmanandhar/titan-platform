@@ -58,7 +58,8 @@ def powders(n: int = 240) -> pd.DataFrame:
         rows.append({
             "code": f"990000{i:07d}",
             "product_name": f"Synthetic {t.split(',')[0].title()} {i}",
-            "brands": f"FixtureBrand{i % 15}",
+            # inconsistent spellings of the same brand, as in the real feed
+            "brands": [f"FixtureBrand{i % 15}", f"fixturebrand{i % 15}", f" FIXTUREBRAND{i % 15} "][i % 3],
             "quantity": f"{[500, 900, 1000, 2270][i % 4]} g",
             "serving_size": "30 g", "serving_quantity": 30.0,
             "categories_tags": "en:dietary-supplements|en:protein-powders",

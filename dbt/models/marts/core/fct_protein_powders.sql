@@ -82,7 +82,7 @@ scored as (
 
 select
     product_code,
-    {{ dbt.hash("lower(brand)") }}                                     as brand_key,
+    {{ brand_key("brand") }}                                           as brand_key,
     product_name,
     brand,
     protein_type,
