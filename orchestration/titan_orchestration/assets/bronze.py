@@ -1,8 +1,6 @@
 """Bronze ingestion assets. One asset per source; each run lands an immutable Parquet snapshot."""
 
 
-import os
-
 import pandas as pd
 from dagster import (
     AssetCheckResult,
@@ -48,23 +46,22 @@ def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResourc
     return _land(context, lake, "off_protein_powders", df)
 
 
-@asset(group_name=GROUP, compute_kind="python", deps=[bronze_off_protein_powders],
-       description="Shelf prices for the most complete powders from Open Prices (ODbL). Optional, partial.")
+@asset(group_name=GROUP, compute_kind="duckdb", deps=[bronze_off_protein_powders],
+       description="Shelf prices for the tracked powders from the Open Prices daily export (ODbL). Optional.")
 def bronze_off_prices(context: AssetExecutionContext, lake: LakeResource):
-    products = pd.read_parquet(get_settings().lake_dir / "bronze" / "off_protein_powders" / "latest.parquet",
-                               columns=["code", "protein_g_100g", "completeness"])
-    # Open Prices has no bulk filter by category, so prices are fetched per barcode. To keep the run
-    # bounded, only real powders (40-100 g protein/100 g) are queried, most complete records first.
-    max_products = int(os.getenv("TITAN_OFF_PRICES_MAX_PRODUCTS", "800"))
-    candidates = (products[pd.to_numeric(products["protein_g_100g"], errors="coerce").between(40, 100)]
-                  .sort_values("completeness", ascending=False)["code"].dropna().unique()[:max_products])
-    df = open_prices.extract(_session(0.5), candidates.tolist())
+    settings = get_settings()
+    codes = pd.read_parquet(settings.lake_dir / "bronze" / "off_protein_powders" / "latest.parquet",
+                            columns=["code"])["code"].dropna().astype(str).unique().tolist()
+    try:
+        df = open_prices.extract(codes, cache_dir=settings.lake_dir / "_downloads")
+    except Exception as exc:  # optional source: never block the pipeline, cost metrics just stay null
+        context.log.warning(f"Open Prices unavailable, landing an empty snapshot: {exc}")
+        df = open_prices.empty_frame()
     if df.empty:
-        # land a typed, empty snapshot so downstream models still build (cost metrics stay null)
-        df = pd.DataFrame({c: pd.Series(dtype=t) for c, t in open_prices.SCHEMA.items()})
-        context.log.warning("Open Prices returned no prices; cost metrics will be null downstream")
+        context.log.warning("No prices matched the tracked powders; cost metrics will be null downstream")
     info = lake.write_bronze("off_prices", df, context.run_id)
-    return MaterializeResult(metadata={"rows": info["rows"], "products_queried": len(candidates),
+    return MaterializeResult(metadata={"rows": info["rows"], "products_tracked": len(codes),
+                                       "products_with_price": int(df["product_code"].nunique()),
                                        "location": info["location"]})
 
 

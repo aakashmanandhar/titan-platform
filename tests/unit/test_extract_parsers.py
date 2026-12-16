@@ -207,3 +207,34 @@ def test_download_resumes_after_dropped_connection(tmp_path, monkeypatch):
     # a fresh cached copy is reused without any request
     open_food_facts.download("https://x/y.csv.gz", out, session=sess)
     assert len(sess.range_headers) == 2
+
+
+def test_open_prices_export_filters_to_tracked_powders(tmp_path):
+    import duckdb
+    from titan_orchestration.extract import open_prices
+
+    path = tmp_path / "prices.parquet"
+    duckdb.connect().execute(f"""
+        COPY (SELECT * FROM (VALUES
+            (1::BIGINT, 'PRODUCT', '0123456789012', 39.99, false, NULL, 'EUR', DATE '2026-11-01', 'Deutschland'),
+            (2::BIGINT, 'PRODUCT', '0123456789012', 34.99, true,  NULL, 'EUR', DATE '2026-12-01', 'Deutschland'),
+            (3::BIGINT, 'PRODUCT', '9999999999999', 2.49,  false, NULL, 'EUR', DATE '2026-12-01', 'France'),
+            (4::BIGINT, 'CATEGORY', NULL,           3.10,  false, 'KILOGRAM', 'EUR', DATE '2026-12-01', 'France')
+        ) AS t(id, type, product_code, price, price_is_discounted, price_per, currency, date,
+               location_osm_address_country)) TO '{path}' (FORMAT parquet)""")
+    df = open_prices.extract_from_file(str(path), ["0123456789012", "76543210"])
+    assert sorted(df["price_id"].tolist()) == [1, 2]                        # only tracked barcodes
+    assert df["price"].tolist() == [39.99, 34.99] or df["price"].tolist() == [34.99, 39.99]
+    assert set(df["country"]) == {"Deutschland"} and df["price_date"].iloc[0].startswith("2026-")
+    assert list(df.columns) == list(open_prices.SCHEMA)
+
+
+def test_open_prices_no_match_returns_typed_empty_frame(tmp_path):
+    import duckdb
+    from titan_orchestration.extract import open_prices
+
+    path = tmp_path / "prices.parquet"
+    duckdb.connect().execute(
+        f"COPY (SELECT 1::BIGINT AS id, '1' AS product_code, 2.0 AS price) TO '{path}' (FORMAT parquet)")
+    df = open_prices.extract_from_file(str(path), ["no-such-code"])
+    assert df.empty and list(df.columns) == list(open_prices.SCHEMA)
