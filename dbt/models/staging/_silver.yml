@@ -37,6 +37,30 @@ models:
       - {name: label_claims_nsf_sport, data_type: boolean}
       - {name: ingested_at, data_type: "{{ 'varchar' if target.type == 'duckdb' else 'string' }}"}
 
+  - name: int_off_protein_powders_checked
+    description: >
+      Every Open Food Facts powder record with parsed fields, protein-base classification and
+      data-quality flags. Field-level rules null implausible values (package, serving, energy,
+      carbs, sugars, fat, salt); record-level rules mark records for quarantine.
+    columns:
+      - {name: product_code, data_tests: [not_null]}
+
+  - name: dq_off_rejected_records
+    description: Quarantined powder records excluded from the scorecard, one reason per record.
+    columns:
+      - {name: product_code, data_tests: [not_null]}
+      - name: rejection_reason
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: ['missing_name', 'protein_out_of_range', 'macros_over_105g_per_100g']}}
+
+  - name: dq_off_quality_summary
+    description: One-row data-quality summary of the powder feed (records, accepted, rejected by reason, values nulled).
+    data_tests:
+      - accepted_share:
+          arguments: {min_share: 0.5}
+          config: {severity: warn}
+
   - name: stg_off_prices
     description: Latest EUR shelf price per product from Open Prices.
     columns:

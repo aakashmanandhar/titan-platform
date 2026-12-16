@@ -76,7 +76,13 @@ def powders(n: int = 240) -> pd.DataFrame:
             "protein_g_serving": None,
         })
     df = pd.DataFrame(rows)
-    df.loc[3, "protein_g_100g"] = 180.0     # deliberate bad record: silver must drop it
+    # Deliberately bad records, like the ones found in the real feed:
+    df.loc[3, "protein_g_100g"] = 180.0               # impossible protein -> quarantined
+    df.loc[5, "energy_kcal_100g"] = 1550.0            # kJ entered as kcal -> energy nulled
+    df.loc[6, "quantity"] = "50000 g"                 # absurd package -> package size nulled
+    df.loc[7, "serving_quantity"] = 450.0             # implausible serving -> serving nulled
+    df.loc[8, ["protein_g_100g", "carbs_g_100g"]] = [85.0, 60.0]   # macros > 105 g -> quarantined
+    df = pd.concat([df, df.iloc[[10]].assign(product_name="Older version")], ignore_index=True)  # duplicate
     return df
 
 

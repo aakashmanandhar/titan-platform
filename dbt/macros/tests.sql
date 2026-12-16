@@ -20,3 +20,8 @@ select *
 from {{ model }}
 where coalesce(protein_g_100g, 0) + coalesce(carbs_g_100g, 0) + coalesce(fat_g_100g, 0) > 100 + {{ tolerance }}
 {% endtest %}
+
+{#- Generic test (model-level): at least min_share of records must be accepted, otherwise the feed itself is suspect. -#}
+{% test accepted_share(model, min_share=0.5) %}
+select * from {{ model }} where records > 0 and accepted * 1.0 / records < {{ min_share }}
+{% endtest %}

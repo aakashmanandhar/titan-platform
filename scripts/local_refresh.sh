@@ -55,8 +55,11 @@ python - << 'PY'
 import os, duckdb
 con = duckdb.connect(os.environ["TITAN_DUCKDB_PATH"], read_only=True)
 q = lambda s: con.execute(s).fetchall()
-print(f"   powders in scorecard: {q('select count(*) from gold.fct_protein_powders')[0][0]:,} "
-      f"(from {q('select count(*) from silver.stg_off_protein_powders')[0][0]:,} silver rows)")
+dq = con.execute("select * from silver.dq_off_quality_summary").df().iloc[0].to_dict()
+print(f"   powder feed quality: {dq['records']:,} records -> {dq['accepted']:,} accepted | quarantined: "
+      f"protein range {dq['rejected_protein_range']}, macros {dq['rejected_macros']}, no name {dq['rejected_missing_name']} | "
+      f"nulled: energy {dq['energy_values_nulled']}, package {dq['package_sizes_nulled']}, serving {dq['serving_sizes_nulled']}")
+print(f"   powders in scorecard: {q('select count(*) from gold.fct_protein_powders')[0][0]:,}")
 print("   certification:", dict(q("select certification_status, count(*) from gold.fct_protein_powders group by 1")))
 print("   with price:", q("select count(cost_per_25g_protein_eur) from gold.fct_protein_powders")[0][0])
 print("   score quartiles:", q("select quantile_cont(titan_score, [0.25, 0.5, 0.75]) from gold.fct_protein_powders")[0][0])

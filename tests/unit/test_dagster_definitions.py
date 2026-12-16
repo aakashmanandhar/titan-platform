@@ -12,5 +12,6 @@ def test_dbt_models_are_downstream_of_bronze():
     from titan_orchestration.definitions import defs
 
     graph = defs.get_repository_def().asset_graph
-    parents = graph.get(AssetKey(["silver", "stg_off_protein_powders"])).parent_keys
-    assert AssetKey(["bronze_off_protein_powders"]) in parents
+    checked = AssetKey(["silver", "int_off_protein_powders_checked"])
+    assert AssetKey(["bronze_off_protein_powders"]) in graph.get(checked).parent_keys
+    assert checked in graph.get(AssetKey(["silver", "stg_off_protein_powders"])).parent_keys
