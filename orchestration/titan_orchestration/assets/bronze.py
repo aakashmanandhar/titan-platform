@@ -20,8 +20,9 @@ from ..resources import LakeResource
 GROUP = "bronze"
 
 
-def _session(min_interval_s: float) -> RateLimitedSession:
-    return RateLimitedSession(get_settings().user_agent, min_interval_s=min_interval_s)
+def _session(min_interval_s: float, max_attempts: int = 5, max_backoff_s: float = 60.0) -> RateLimitedSession:
+    return RateLimitedSession(get_settings().user_agent, min_interval_s=min_interval_s,
+                              max_attempts=max_attempts, max_backoff_s=max_backoff_s)
 
 
 def _land(context: AssetExecutionContext, lake: LakeResource, source: str,
@@ -40,7 +41,9 @@ def _land(context: AssetExecutionContext, lake: LakeResource, source: str,
 @asset(group_name=GROUP, compute_kind="python",
        description="Protein-powder products from Open Food Facts (ODbL).")
 def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResource):
-    df = open_food_facts.extract(_session(6.5))
+    # Shared, sometimes overloaded service: more patient retries + resumable page checkpoints.
+    ckpt = get_settings().lake_dir / "_checkpoints" / "off_protein_powders"
+    df = open_food_facts.extract(_session(6.5, max_attempts=8, max_backoff_s=180), checkpoint_dir=ckpt)
     return _land(context, lake, "off_protein_powders", df)
 
 

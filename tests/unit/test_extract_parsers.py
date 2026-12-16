@@ -72,3 +72,35 @@ def test_nhanes_url_and_xpt_column_whitelist(tmp_path):
     out = nhanes.read_xpt(path.read_bytes(), ["SEQN", "DXDTOPF"])
     assert list(out.columns) == ["SEQN", "DXDTOPF"]
     assert out["DXDTOPF"].tolist() == [24.5, 31.2]
+
+
+class _FlakySession:
+    """Serves 3 pages of 2 products; fails once on page 2 to simulate a 503 mid-run."""
+
+    def __init__(self, fail_on_page=None):
+        self.calls, self.fail_on_page = [], fail_on_page
+
+    def get_json(self, url, params=None):
+        page = params["page"]
+        self.calls.append(page)
+        if page == self.fail_on_page:
+            self.fail_on_page = None
+            raise RuntimeError("Retryable HTTP 503")
+        products = [{"code": f"{page}{i}", "nutriments": {}} for i in range(2)] if page <= 3 else []
+        return {"count": 600, "products": products}
+
+
+def test_off_extract_resumes_from_checkpoints(tmp_path):
+    import pytest
+
+    ckpt = tmp_path / "ckpt"
+    first = _FlakySession(fail_on_page=2)
+    with pytest.raises(RuntimeError):
+        open_food_facts.extract(first, checkpoint_dir=ckpt)
+    assert (ckpt / "page_0001.json").exists()            # page 1 survived the failure
+
+    second = _FlakySession()
+    df = open_food_facts.extract(second, checkpoint_dir=ckpt)
+    assert 1 not in second.calls                          # resumed: page 1 not fetched again
+    assert len(df) == 6
+    assert not list(ckpt.glob("page_*.json"))             # complete run clears checkpoints

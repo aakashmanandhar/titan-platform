@@ -2,11 +2,18 @@
 
 API docs: https://openfoodfacts.github.io/openfoodfacts-server/api/
 Search API is limited to ~10 requests/minute, so we throttle to one call every 6.5 s.
+
+Resumable: every page is checkpointed to disk as soon as it arrives. If the server fails part-way
+(it is a shared, sometimes overloaded service), a re-run reuses the pages it already has and only
+fetches the rest. Checkpoints older than CHECKPOINT_TTL_S are ignored so data stays fresh.
 """
 
 from __future__ import annotations
 
+import json
+import time
 from collections.abc import Iterator
+from pathlib import Path
 
 import pandas as pd
 
@@ -33,18 +40,37 @@ NUTRIENTS = {
 }
 
 
-def iter_pages(session: RateLimitedSession, page_size: int = 100, max_pages: int = 60) -> Iterator[list[dict]]:
+CHECKPOINT_TTL_S = 20 * 3600
+
+
+def _cached(path: Path | None) -> dict | None:
+    if path and path.exists() and time.time() - path.stat().st_mtime < CHECKPOINT_TTL_S:
+        return json.loads(path.read_text())
+    return None
+
+
+def iter_pages(session: RateLimitedSession, page_size: int = 100, max_pages: int = 150,
+               checkpoint_dir: Path | None = None) -> Iterator[list[dict]]:
+    if checkpoint_dir:
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
     for page in range(1, max_pages + 1):
-        payload = session.get_json(
-            SEARCH_URL,
-            params={
-                "categories_tags": CATEGORY,
-                "fields": ",".join(FIELDS),
-                "page_size": page_size,
-                "page": page,
-                "sort_by": "last_modified_t",
-            },
-        )
+        ckpt = checkpoint_dir / f"page_{page:04d}.json" if checkpoint_dir else None
+        payload = _cached(ckpt)
+        if payload is None:
+            payload = session.get_json(
+                SEARCH_URL,
+                params={
+                    "categories_tags": CATEGORY,
+                    "fields": ",".join(FIELDS),
+                    "page_size": page_size,
+                    "page": page,
+                    "sort_by": "code",          # stable order, so resumed pages line up
+                },
+            )
+            if ckpt:
+                tmp = ckpt.with_suffix(".tmp")
+                tmp.write_text(json.dumps(payload))
+                tmp.replace(ckpt)               # atomic: never a half-written checkpoint
         products = payload.get("products", [])
         if not products:
             return
@@ -74,8 +100,12 @@ def to_frame(products: list[dict]) -> pd.DataFrame:
     return df
 
 
-def extract(session: RateLimitedSession, max_pages: int = 60) -> pd.DataFrame:
+def extract(session: RateLimitedSession, max_pages: int = 150, checkpoint_dir: Path | None = None) -> pd.DataFrame:
     rows: list[dict] = []
-    for page in iter_pages(session, max_pages=max_pages):
+    for page in iter_pages(session, max_pages=max_pages, checkpoint_dir=checkpoint_dir):
         rows.extend(page)
-    return to_frame(rows)
+    df = to_frame(rows)
+    if checkpoint_dir and not df.empty:          # complete run: clear checkpoints for next time
+        for f in checkpoint_dir.glob("page_*.json"):
+            f.unlink()
+    return df
