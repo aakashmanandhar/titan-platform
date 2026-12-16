@@ -39,11 +39,10 @@ def _land(context: AssetExecutionContext, lake: LakeResource, source: str,
 
 
 @asset(group_name=GROUP, compute_kind="python",
-       description="Protein-powder products from Open Food Facts (ODbL).")
+       description="Protein-powder products from the Open Food Facts bulk export (ODbL).")
 def bronze_off_protein_powders(context: AssetExecutionContext, lake: LakeResource):
-    # Shared, sometimes overloaded service: more patient retries + resumable page checkpoints.
-    ckpt = get_settings().lake_dir / "_checkpoints" / "off_protein_powders"
-    df = open_food_facts.extract(_session(6.5, max_attempts=8, max_backoff_s=180), checkpoint_dir=ckpt)
+    # Official bulk export (Parquet) read with DuckDB: filter and columns pushed down into the scan.
+    df = open_food_facts.extract()
     return _land(context, lake, "off_protein_powders", df)
 
 

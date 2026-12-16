@@ -1,27 +1,8 @@
 """Offline tests for source parsers, using payload shapes taken from each API's documentation."""
 
 import pandas as pd
+import pytest
 from titan_orchestration.extract import nhanes, open_food_facts, usda, wger
-
-
-def test_off_flatten_maps_nutrients_and_joins_tags():
-    product = {
-        "code": "0123456789012",
-        "product_name": "Whey Isolate Vanilla",
-        "brands": "Acme",
-        "labels_tags": ["en:informed-sport", "en:gluten-free"],
-        "nutriments": {"proteins_100g": 86.0, "sugars_100g": 1.2, "energy-kcal_100g": 370},
-    }
-    row = open_food_facts.flatten_product(product)
-    assert row["protein_g_100g"] == 86.0
-    assert row["sugars_g_100g"] == 1.2
-    assert row["labels_tags"] == "en:informed-sport|en:gluten-free"
-    assert row["fat_g_100g"] is None
-
-
-def test_off_to_frame_dedupes_on_code():
-    df = open_food_facts.to_frame([{"code": 1, "nutriments": {}}, {"code": 1, "nutriments": {}}])
-    assert len(df) == 1 and df["code"].iloc[0] == "1"
 
 
 def test_wger_flatten_picks_english_and_strips_html():
@@ -74,33 +55,61 @@ def test_nhanes_url_and_xpt_column_whitelist(tmp_path):
     assert out["DXDTOPF"].tolist() == [24.5, 31.2]
 
 
-class _FlakySession:
-    """Serves 3 pages of 2 products; fails once on page 2 to simulate a 503 mid-run."""
 
-    def __init__(self, fail_on_page=None):
-        self.calls, self.fail_on_page = [], fail_on_page
+OFF_FIXTURE_SQL = """
+COPY (
+  SELECT * FROM (VALUES
+    ('0123456789012',
+     [{'lang': 'main', 'text': 'Isolat de whey'}, {'lang': 'en', 'text': 'Whey Isolate Vanilla'}],
+     'Acme, Acme Labs', '1 kg', '30 g', '30',
+     ['en:dietary-supplements', 'en:protein-powders'], ['en:informed-sport'], ['en:germany'],
+     ['en:vegetarian'], ['en:milk'],
+     [{'lang': 'main', 'text': 'whey protein isolate, cocoa'}],
+     NULL, 4, 1700000000::BIGINT, 0.8::FLOAT,
+     [{'key': 'front_en', 'imgid': 1, 'rev': 7, 'uploaded_t': 1::BIGINT, 'uploader': 'x'}],
+     [{'name': 'proteins', 'value': 86.0, '100g': 86.0, 'serving': 25.8, 'unit': 'g'},
+      {'name': 'sugars', 'value': 1.2, '100g': 1.2, 'serving': 0.4, 'unit': 'g'},
+      {'name': 'energy-kcal', 'value': 370, '100g': 370, 'serving': 111, 'unit': 'kcal'}]),
+    ('0123456789012',                                                     -- older duplicate barcode
+     [{'lang': 'en', 'text': 'Old name'}], 'Acme', '1 kg', '30 g', '30',
+     ['en:protein-powders'], [], [], [], [], [], NULL, NULL, 1600000000::BIGINT, 0.5::FLOAT, [],
+     [{'name': 'proteins', 'value': 80.0, '100g': 80.0, 'serving': NULL, 'unit': 'g'}]),
+    ('4000000000001',                                                     -- not a protein powder
+     [{'lang': 'en', 'text': 'Chocolate bar'}], 'Other', '100 g', NULL, NULL,
+     ['en:chocolates'], [], [], [], [], [], 'e', 4, 1700000000::BIGINT, 0.9::FLOAT, [],
+     [{'name': 'proteins', 'value': 6.0, '100g': 6.0, 'serving': NULL, 'unit': 'g'}]),
+    ('76543210',                                                          -- short barcode, no English
+     [{'lang': 'de', 'text': 'Erbsenprotein'}], 'Planta', '500 g', NULL, NULL,
+     ['en:protein-powders'], ['en:vegan'], [], ['en:vegan'], [], [], NULL, NULL,
+     1650000000::BIGINT, 0.6::FLOAT, [], [])
+  ) AS t(code, product_name, brands, quantity, serving_size, serving_quantity, categories_tags,
+         labels_tags, countries_tags, ingredients_analysis_tags, allergens_tags, ingredients_text,
+         nutriscore_grade, nova_group, last_modified_t, completeness, images, nutriments)
+) TO '{path}' (FORMAT parquet)
+"""
 
-    def get_json(self, url, params=None):
-        page = params["page"]
-        self.calls.append(page)
-        if page == self.fail_on_page:
-            self.fail_on_page = None
-            raise RuntimeError("Retryable HTTP 503")
-        products = [{"code": f"{page}{i}", "nutriments": {}} for i in range(2)] if page <= 3 else []
-        return {"count": 600, "products": products}
+
+def test_off_export_extract_filters_pivots_and_dedupes(tmp_path):
+    import duckdb
+
+    path = tmp_path / "food.parquet"
+    duckdb.connect().execute(OFF_FIXTURE_SQL.replace("{path}", str(path)))
+    df = open_food_facts.extract(source=str(path))
+
+    assert sorted(df["code"]) == ["0123456789012", "76543210"]          # category filter + dedupe
+    whey = df.set_index("code").loc["0123456789012"]
+    assert whey["product_name"] == "Whey Isolate Vanilla"                 # English preferred
+    assert whey["protein_g_100g"] == 86.0 and whey["sugars_g_100g"] == pytest.approx(1.2)
+    assert whey["protein_g_serving"] == pytest.approx(25.8) and whey["serving_quantity"] == 30.0
+    assert whey["labels_tags"] == "en:informed-sport"
+    assert whey["ingredients_text"] == "whey protein isolate, cocoa"     # falls back to main language
+    assert whey["image_front_url"].endswith("/012/345/678/9012/front_en.7.400.jpg")
+    pea = df.set_index("code").loc["76543210"]
+    assert pea["product_name"] == "Erbsenprotein" and pd.isna(pea["protein_g_100g"])
+    assert pd.isna(pea["image_front_url"])
+    assert set(open_food_facts.NUTRIENTS.values()) <= set(df.columns)
 
 
-def test_off_extract_resumes_from_checkpoints(tmp_path):
-    import pytest
-
-    ckpt = tmp_path / "ckpt"
-    first = _FlakySession(fail_on_page=2)
-    with pytest.raises(RuntimeError):
-        open_food_facts.extract(first, checkpoint_dir=ckpt)
-    assert (ckpt / "page_0001.json").exists()            # page 1 survived the failure
-
-    second = _FlakySession()
-    df = open_food_facts.extract(second, checkpoint_dir=ckpt)
-    assert 1 not in second.calls                          # resumed: page 1 not fetched again
-    assert len(df) == 6
-    assert not list(ckpt.glob("page_*.json"))             # complete run clears checkpoints
+def test_off_image_folder_rules():
+    assert open_food_facts.image_folder("3017620422003") == "301/762/042/2003"
+    assert open_food_facts.image_folder("12345678") == "12345678"
