@@ -90,7 +90,6 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
               <Segmented label="Date range" value={settings.range} onChange={(v) => update("settings", { range: v })}
                 options={[{ value: "7d", label: "7D" }, { value: "30d", label: "30D" }, { value: "90d", label: "90D" }, { value: "1y", label: "1Y" }]} />
             )}
-            {meta.actions}
             <span className="local-badge" title="Your profile, logs and chats are stored in this browser only.">
               <Ic icon={HardDrive} size={16} /> Data stays on this device
             </span>

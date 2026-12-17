@@ -79,3 +79,4 @@ table { border-collapse: collapse; }
 @media (display-mode: standalone) {
   .chrome, .chrome * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
+.strong { font-weight: 650; color: var(--text); }
