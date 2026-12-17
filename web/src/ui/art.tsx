@@ -111,21 +111,24 @@ export function EmptyArt({ kind }: { kind: "weights" | "workouts" | "chat" | "se
 }
 
 /* ---------- Brand mark ---------- */
-/** Titan mark: Atlas's globe resting on a fluted column, on a two-step base. Follows the theme. */
+/** Titan mark: a column whose capital holds up the circle of the sky (Atlas). Sibling of the Odyssey mark:
+ *  same 24-unit grid, circle and two-tone fill. `tile` puts it in white on the brand gradient. */
 export function TitanMark({ size = 28, tile = true }: { size?: number; tile?: boolean }) {
+  const glyph = (
+    <>
+      <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path fill="currentColor" d="M5.9 6.4h12.2l-1.2 1.6H7.1z" />
+      <path fill="currentColor" opacity=".72" d="M9.7 8.6h1.9v7.4H9.4z" />
+      <path fill="currentColor" d="M12.4 8.6h1.9l.3 7.4h-2.2z" />
+      <path fill="currentColor" d="M7 16.6h10c-.4 1.2-1.3 1.8-2.6 1.8H9.6c-1.3 0-2.2-.6-2.6-1.8z" />
+    </>
+  );
+  if (!tile) {
+    return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className="titan-mark">{glyph}</svg>;
+  }
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={`titan-mark${tile ? " is-tile" : ""}`}>
-      {tile && <rect width="64" height="64" rx="16" className="tm-bg" />}
-      <circle cx="32" cy="15.5" r="10.5" className="tm-accent" />
-      <path d="M21.6 15.5h20.8" className="tm-cut" />
-      <ellipse cx="32" cy="15.5" rx="4.4" ry="10.5" className="tm-cut" />
-      <g className="tm-fg">
-        <rect x="14" y="29.5" width="36" height="5" rx="1.8" />
-        <path d="M24.9 34.5h14.2l1.3 16h-16.8z" />
-        <rect x="19.5" y="51.5" width="25" height="3.4" rx="1.1" />
-        <rect x="15" y="56" width="34" height="3.4" rx="1.1" />
-      </g>
-      <path d="M29.4 37.5v10M34.6 37.5v10" className="tm-cut tm-flute" />
-    </svg>
+    <span className="titan-mark is-tile" style={{ width: size, height: size }} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width={Math.round(size * 0.75)} height={Math.round(size * 0.75)}>{glyph}</svg>
+    </span>
   );
 }

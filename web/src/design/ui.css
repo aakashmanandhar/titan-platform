@@ -287,13 +287,11 @@ kbd {
 .mf-region { fill: var(--raised); stroke: var(--line-strong); stroke-width: 0.8; }
 .mf-region.is-secondary { fill: color-mix(in srgb, var(--brand) 35%, transparent); stroke: color-mix(in srgb, var(--brand) 60%, transparent); }
 .mf-region.is-primary { fill: var(--brand); stroke: var(--brand); }
-.titan-mark { --tm-gap: var(--bg); flex: none; }
-.titan-mark.is-tile { --tm-gap: var(--raised); }
-.titan-mark .tm-bg { fill: var(--raised); }
-.titan-mark .tm-fg { fill: var(--brand); }
-.titan-mark .tm-accent { fill: var(--energy); }
-.titan-mark .tm-cut { stroke: var(--tm-gap); stroke-width: 1.6; fill: none; }
-.titan-mark .tm-flute { stroke-width: 1.4; stroke-linecap: round; }
+.titan-mark { flex: none; color: var(--brand); }
+.titan-mark.is-tile { display: grid; place-items: center; border-radius: 28%; color: #fff; background: linear-gradient(135deg, #A3A6FF, #7E6FE0);
+  transition: transform var(--dur-3) var(--spring); }
+.brand:hover .titan-mark.is-tile { transform: rotate(-8deg) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .brand:hover .titan-mark.is-tile { transform: none; } }
 
 /* ---------- product image frame ---------- */
 .pframe { position: relative; display: grid; place-items: center; flex: none; border-radius: var(--r-ctl); background: var(--raised); border: 1px solid var(--line); overflow: hidden; }

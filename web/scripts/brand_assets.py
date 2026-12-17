@@ -19,21 +19,24 @@ FONT = Path(__file__).resolve().parent.parent / "node_modules/@fontsource-variab
 BG, TILE, BRAND, GOLD, TEXT, MUTED = "#0D1015", "#1C2129", "#A3A6FF", "#F0B95A", "#EEF0F4", "#9CA4B2"
 
 
-def mark(cut: str) -> str:
-    """The mark on a 64x64 grid; `cut` is the colour behind it, used for the engraved lines."""
-    return f"""
-<circle cx="32" cy="15.5" r="10.5" fill="{GOLD}"/>
-<path d="M21.6 15.5h20.8" stroke="{cut}" stroke-width="1.6"/>
-<ellipse cx="32" cy="15.5" rx="4.4" ry="10.5" fill="none" stroke="{cut}" stroke-width="1.6"/>
-<g fill="{BRAND}"><rect x="14" y="29.5" width="36" height="5" rx="1.8"/><path d="M24.9 34.5h14.2l1.3 16h-16.8z"/>
-<rect x="19.5" y="51.5" width="25" height="3.4" rx="1.1"/><rect x="15" y="56" width="34" height="3.4" rx="1.1"/></g>
-<path d="M29.4 37.5v10M34.6 37.5v10" stroke="{cut}" stroke-width="1.4" stroke-linecap="round"/>"""
+GLYPH = """<circle cx="12" cy="12" r="9.6" fill="none" stroke="C" stroke-width="1.5"/>
+<path fill="C" d="M5.9 6.4h12.2l-1.2 1.6H7.1z"/><path fill="C" opacity=".72" d="M9.7 8.6h1.9v7.4H9.4z"/>
+<path fill="C" d="M12.4 8.6h1.9l.3 7.4h-2.2z"/><path fill="C" d="M7 16.6h10c-.4 1.2-1.3 1.8-2.6 1.8H9.6c-1.3 0-2.2-.6-2.6-1.8z"/>"""
+GRAD = ("#A3A6FF", "#7E6FE0")
 
 
-def tile_svg(rx: float = 16, scale: float = 1.0, bg: str = BG) -> str:
-    off = 32 * (1 - scale)
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="{rx}" fill="{bg}"/>'
-            f'<g transform="translate({off:.2f} {off:.2f}) scale({scale})">{mark(bg)}</g></svg>')
+def mark(color: str = BRAND) -> str:
+    """The bare mark on a 24x24 grid (circle, column, base) in one colour."""
+    return GLYPH.replace('"C"', f'"{color}"')
+
+
+def tile_svg(rx: float = 9, full_bleed: bool = False, inset: float = 4) -> str:
+    """White mark on the brand gradient, on a 32x32 grid like the Odyssey mark."""
+    scale = (32 - 2 * inset) / 24
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+            f'<stop offset="0" stop-color="{GRAD[0]}"/><stop offset="1" stop-color="{GRAD[1]}"/></linearGradient></defs>'
+            f'<rect width="32" height="32" rx="{0 if full_bleed else rx}" fill="url(#g)"/>'
+            f'<g transform="translate({inset} {inset}) scale({scale:.4f})">{mark("#fff")}</g></svg>')
 
 
 def render(page, html: str, w: int, h: int, out: Path, colors: int = 96, transparent: bool = False) -> None:
@@ -46,7 +49,9 @@ def render(page, html: str, w: int, h: int, out: Path, colors: int = 96, transpa
     tmp = out.with_suffix(".tmp.png")
     page.screenshot(path=str(tmp), omit_background=transparent)
     img = Image.open(tmp)
-    img = img.convert("RGBA").quantize(colors=colors, method=Image.Quantize.FASTOCTREE) if transparent else img.convert("RGB").quantize(colors=colors, method=Image.Quantize.FASTOCTREE)
+    img = img.convert("RGBA" if transparent else "RGB")
+    if colors:  # palette PNGs for flat artwork; gradients keep full colour (colors=0) to avoid banding
+        img = img.quantize(colors=colors, method=Image.Quantize.FASTOCTREE)
     img.save(out)
     tmp.unlink()
 
@@ -57,26 +62,26 @@ def main() -> None:
         page = p.chromium.launch().new_page()
         icon = lambda size, svg: f'<div style="width:{size}px;height:{size}px">{svg.replace("<svg ", f"<svg width={size} height={size} ")}</div>'
         # "any" icons: rounded tile with transparent corners; iOS and maskable icons are full squares (the OS shapes them)
-        render(page, icon(192, tile_svg()), 192, 192, PUBLIC / "icon-192.png", transparent=True)
-        render(page, icon(512, tile_svg()), 512, 512, PUBLIC / "icon-512.png", transparent=True)
-        render(page, icon(180, tile_svg(rx=0)), 180, 180, PUBLIC / "apple-touch-icon.png")
+        render(page, icon(192, tile_svg()), 192, 192, PUBLIC / "icon-192.png", transparent=True, colors=0)
+        render(page, icon(512, tile_svg()), 512, 512, PUBLIC / "icon-512.png", transparent=True, colors=0)
+        render(page, icon(180, tile_svg(full_bleed=True)), 180, 180, PUBLIC / "apple-touch-icon.png", colors=0)
         # maskable: full-bleed background, mark inside the 80% safe zone
-        render(page, icon(512, tile_svg(rx=0, scale=0.72)), 512, 512, PUBLIC / "icon-maskable-512.png")
+        render(page, icon(512, tile_svg(full_bleed=True, inset=7)), 512, 512, PUBLIC / "icon-maskable-512.png", colors=0)
         for w, h in [(1179, 2556), (1170, 2532), (1290, 2796), (750, 1334)]:
             m = round(w * 0.26)
             html = (f'<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:{round(w*0.05)}px">'
-                    f'<svg viewBox="0 0 64 64" width="{m}" height="{m}">{mark(BG)}</svg>'
+                    f'<svg viewBox="0 0 24 24" width="{m}" height="{m}">{mark()}</svg>'
                     f'<div style="font-family:A;font-weight:750;font-size:{round(w*0.075)}px;letter-spacing:-.02em;color:{BRAND};font-variation-settings:\'wdth\' 110">Titan</div></div>')
             render(page, html, w, h, PUBLIC / "splash" / f"splash-{w}x{h}.png", colors=64)
         og = f"""<div style="width:1200px;height:630px;display:grid;grid-template-columns:1fr 400px;padding:72px 80px;box-sizing:border-box;font-family:A;color:{TEXT}">
   <div style="display:flex;flex-direction:column;justify-content:space-between">
     <div style="display:flex;align-items:center;gap:16px;font-size:40px;font-weight:750;font-variation-settings:'wdth' 110;color:{BRAND}">
-      <svg viewBox="0 0 64 64" width="56" height="56">{mark(BG)}</svg>Titan</div>
+      <div style="width:56px;height:56px">{tile_svg().replace("<svg ", "<svg width=56 height=56 ")}</div>Titan</div>
     <h1 style="font-size:68px;line-height:1.02;font-weight:750;letter-spacing:-.025em;max-width:13ch">Know what works for your body.</h1>
     <p style="font-size:26px;color:{MUTED};max-width:30ch;line-height:1.35">Ranked protein powders, a 16-week plan and a coach with sources. Your data stays on your device.</p>
   </div>
-  <div style="display:grid;place-items:center"><svg viewBox="0 0 64 64" width="340" height="340">{mark(BG)}</svg></div></div>"""
-        render(page, og, 1200, 630, PUBLIC / "og.png", colors=128)
+  <div style="display:grid;place-items:center"><svg viewBox="0 0 24 24" width="320" height="320">{mark()}</svg></div></div>"""
+        render(page, og, 1200, 630, PUBLIC / "og.png", colors=0)
     print("brand assets written to", PUBLIC)
 
 
