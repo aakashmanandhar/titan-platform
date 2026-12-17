@@ -14,6 +14,7 @@ pytestmark = pytest.mark.skipif(not DB.exists(), reason="run `dbt build` on the 
 def _isolated_dirs(tmp_path, monkeypatch):
     monkeypatch.setenv("TITAN_ARTIFACT_DIR", str(tmp_path / "art"))
     monkeypatch.setenv("TITAN_SNAPSHOT_DIR", str(tmp_path / "snap"))
+    monkeypatch.setenv("TITAN_SERVING_DIR", str(tmp_path / "serving"))
     monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{tmp_path / 'mlflow.db'}")
     import importlib
 
@@ -53,4 +54,7 @@ def test_snapshots_are_complete_and_valid(tmp_path):
     assert len(list((snap / "powders").glob("*.json"))) == export.SHARDS
     stats = json.loads((snap / "stats.json").read_text())
     assert stats["powder_feed_quality"]["accepted"] == len(rows)
-    assert (snap / "phenotypes.json").exists() and (snap / "powders_full.json").exists()
+    assert (snap / "phenotypes.json").exists()
+    # the full product file is for the API and coach only: it must not be published with the web app
+    assert (Path(os.environ["TITAN_SERVING_DIR"]) / "powders_full.json").exists()
+    assert not (snap / "powders_full.json").exists()

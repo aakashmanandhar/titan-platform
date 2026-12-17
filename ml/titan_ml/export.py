@@ -17,7 +17,11 @@ import pandas as pd
 from . import powder_neighbors
 from .data import ARTIFACT_DIR, REPO_ROOT, read_gold
 
+# Public snapshots: served to browsers as static files from web/public/data.
 OUT_DIR = Path(os.getenv("TITAN_SNAPSHOT_DIR", REPO_ROOT / "web" / "public" / "data"))
+# Server-only files: read by the API, the coach and the MCP server, never published with the web app.
+SERVING_DIR = Path(os.getenv("TITAN_SERVING_DIR", REPO_ROOT / "data" / "serving"))
+SERVER_ONLY = {"powders_full.json"}
 
 SHARDS = 64
 
@@ -72,10 +76,13 @@ def _write(name: str, payload, required_keys: set[str] | None = None, allow_empt
         raise ValueError(f"snapshot {name} is empty; refusing to publish")
     if required_keys and isinstance(rows[0], dict) and not required_keys <= rows[0].keys():
         raise ValueError(f"snapshot {name} missing keys {required_keys - rows[0].keys()}")
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = OUT_DIR / f"{name}.tmp"
+    out = SERVING_DIR if name in SERVER_ONLY else OUT_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out / f"{name}.tmp"
     tmp.write_text(json.dumps(payload, separators=(",", ":"), default=str))
-    tmp.replace(OUT_DIR / name)                      # atomic swap
+    tmp.replace(out / name)                          # atomic swap
+    if name in SERVER_ONLY:
+        (OUT_DIR / name).unlink(missing_ok=True)     # remove any copy left in the public folder by older runs
     return len(rows)
 
 

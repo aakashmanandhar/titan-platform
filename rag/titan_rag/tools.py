@@ -15,11 +15,16 @@ sys.path.insert(0, str(REPO_ROOT / "ml"))
 from titan_ml import energy_balance as eb  # noqa: E402
 
 SNAPSHOT_DIR = Path(os.getenv("TITAN_SNAPSHOT_DIR", REPO_ROOT / "web" / "public" / "data"))
+SERVING_DIR = Path(os.getenv("TITAN_SERVING_DIR", REPO_ROOT / "data" / "serving"))  # server-only files
 
 
 @lru_cache(maxsize=8)
 def _snapshot(name: str) -> list | dict:
     return json.loads((SNAPSHOT_DIR / name).read_text())
+
+
+def _serving(name: str) -> list | dict:
+    return json.loads((SERVING_DIR / name).read_text())
 
 
 def calculate_targets(sex: str, age: int, height_cm: float, weight_kg: float, body_fat_pct: float,
@@ -58,7 +63,7 @@ def search_powders(query: str = "", vegan_only: bool = False, certified_only: bo
     """
     q = query.lower().strip()
     rows = []
-    for p in _snapshot("powders_full.json"):
+    for p in _serving("powders_full.json"):
         text = f"{p.get('product_name', '')} {p.get('brand', '')} {p.get('protein_type', '')}".lower()
         if q and not all(tok in text for tok in q.split()):
             continue
@@ -82,7 +87,7 @@ def check_certification(product_code: str) -> dict:
     Args:
         product_code: the product barcode.
     """
-    p = next((x for x in _snapshot("powders_full.json") if x["product_code"] == str(product_code)), None)
+    p = next((x for x in _serving("powders_full.json") if x["product_code"] == str(product_code)), None)
     if not p:
         return {"error": f"Product {product_code} is not in Titan's dataset."}
     programs = {c["program_code"]: c for c in _snapshot("certifications.json")}

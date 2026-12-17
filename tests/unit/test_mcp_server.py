@@ -34,6 +34,7 @@ def snapshots(tmp_path_factory):
 
 def test_mcp_tools_listed_and_callable(snapshots, monkeypatch):
     monkeypatch.setenv("TITAN_SNAPSHOT_DIR", str(snapshots))
+    monkeypatch.setenv("TITAN_SERVING_DIR", str(snapshots))
     monkeypatch.delenv("TITAN_PG_DSN", raising=False)
     sys.path.insert(0, str(ROOT / "mcp_server"))
     import importlib

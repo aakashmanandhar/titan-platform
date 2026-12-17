@@ -56,6 +56,9 @@ Full local refresh on real data (ingest, dbt build, models, web snapshots, summa
 scripts/local_refresh.sh            # add --skip-ingest to rebuild from the last bronze snapshots
 ```
 
+Outputs go to two places: `web/public/data/` holds the snapshots the browser loads (published with the app), and
+`data/serving/` holds server-only files such as the full product table read by the API, the coach and the MCP server.
+
 CI-style run without network or credentials (synthetic fixtures):
 
 ```bash

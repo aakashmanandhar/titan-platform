@@ -59,7 +59,8 @@ services:
       TITAN_MCP_TRANSPORT: streamable-http
       TITAN_MCP_HOST: 0.0.0.0
       TITAN_SNAPSHOT_DIR: /app/web/public/data
-    volumes: [../../web/public/data:/app/web/public/data:ro]
+      TITAN_SERVING_DIR: /app/data/serving
+    volumes: [../../web/public/data:/app/web/public/data:ro, lake:/app/data:ro]
     ports: ["127.0.0.1:8765:8765"]
     read_only: true
     tmpfs: [/tmp]
