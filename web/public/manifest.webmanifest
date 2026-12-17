@@ -3,7 +3,7 @@
   "short_name": "Titan",
   "description": "Ranked protein powders, fat-loss programs, diet and training plans, and an AI coach. Your data stays on your device.",
   "id": "/titan/",
-  "start_url": "/titan/",
+  "start_url": "/titan/today",
   "scope": "/titan/",
   "display": "standalone",
   "orientation": "any",
@@ -17,7 +17,7 @@
     { "src": "/titan/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Today", "url": "/titan/", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Today", "url": "/titan/today", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] },
     { "name": "Start workout", "url": "/titan/train", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] },
     { "name": "Ask the coach", "url": "/titan/coach", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] }
   ]

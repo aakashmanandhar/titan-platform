@@ -58,7 +58,7 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
   return (
     <div className={`web${rail ? " is-rail" : ""}`}>
       <aside className="sidebar chrome" aria-label="Sections">
-        <Link to="/" className="brand" aria-label="Titan, today">
+        <Link to="/" className="brand" aria-label="Titan home">
           <TitanMark size={30} />
           <span className="brand-name">Titan</span>
         </Link>

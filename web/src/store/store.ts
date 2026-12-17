@@ -32,7 +32,7 @@ export interface WeightEntry { date: string; kg: number }
 export interface SetLog { exerciseId: number; name: string; reps: number; kg: number | null }
 export interface Session { id: string; date: string; day: string; durationSec: number; sets: SetLog[] }
 export interface ChatMessage { id: string; role: "user" | "coach"; text: string; citations?: { n: number; title: string; section: string; source_url: string }[]; flags?: string[]; at: string }
-export interface Settings { sidebarCollapsed: boolean; installDismissed: boolean; range: "7d" | "30d" | "90d" | "1y"; coachConsent: boolean; welcomed: boolean }
+export interface Settings { sidebarCollapsed: boolean; installDismissed: boolean; range: "7d" | "30d" | "90d" | "1y"; coachConsent: boolean }
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -45,7 +45,7 @@ export const DEFAULTS = {
   meals: {} as Record<string, string[]>, // date -> eaten meal slot ids
   sessions: [] as Session[],
   chat: [] as ChatMessage[],
-  settings: { sidebarCollapsed: false, installDismissed: false, range: "30d", coachConsent: false, welcomed: false } as Settings,
+  settings: { sidebarCollapsed: false, installDismissed: false, range: "30d", coachConsent: false } as Settings,
 };
 
 type Keys = typeof DEFAULTS;

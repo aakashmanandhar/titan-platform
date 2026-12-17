@@ -20,7 +20,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       id: r.id, label: r.title, hint: r.hint, icon: r.icon, group: "Go to", keys: r.key ? `g ${r.key}` : undefined, run: () => navigate(r.path),
     }));
     const actions: Item[] = [
-      { id: "weigh", label: "Log today's weight", icon: Scale, group: "Actions", run: () => navigate("/?log=weight") },
+      { id: "weigh", label: "Log today's weight", icon: Scale, group: "Actions", run: () => navigate("/today?log=weight") },
       { id: "workout", label: "Start today's workout", icon: Dumbbell, group: "Actions", run: () => navigate("/train") },
       { id: "ask", label: "Ask the coach", icon: Bot, group: "Actions", run: () => navigate("/coach") },
       { id: "theme", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: theme === "dark" ? Sun : Moon, group: "Actions", run: toggleTheme },

@@ -775,3 +775,20 @@ html[data-kb-open] .tabbar { display: none; }
 .bento-list > li, .bento-row .row-main { min-width: 0; }
 @media (max-width: 767.98px) { .b-coach { flex-direction: column; align-items: stretch; } }
 .bento-row .row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.explore { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+@media (max-width: 1023.98px) { .explore { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767.98px) { .explore { grid-template-columns: 1fr; } }
+.explore > li { min-width: 0; }
+.explore-card { display: flex; align-items: center; gap: var(--s-3); min-height: 64px; padding: var(--s-3) var(--s-4); border-radius: 16px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); text-decoration: none; transition: border-color var(--dur-1), transform var(--dur-1) var(--ease); }
+.explore-card:hover { border-color: var(--brand); }
+.explore-card:active { transform: scale(0.99); }
+.explore-card .row-title, .explore-card .row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.explore-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--brand); background: var(--brand-soft); }
+.explore-key { flex: none; font-size: 0.6875rem; }
+.menu-list { display: grid; gap: var(--s-2); }
+.bento-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: auto; min-height: 36px; font-weight: 600; font-size: var(--fs-small); color: var(--brand); text-decoration: none; }
+.bento-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.b-coach .bento-link { grid-column: 1; }
+@media (max-width: 767.98px) { .b-coach .bento-link { order: 9; } }
+@media (max-width: 400px) { .home-theme { display: none; } .home-links { gap: var(--s-1); } }

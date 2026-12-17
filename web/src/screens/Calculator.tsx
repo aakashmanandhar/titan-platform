@@ -47,7 +47,7 @@ export default function CalculatorScreen() {
     set("profile", { ...withBf, setupDone: true, programStart: saved.setupDone ? saved.programStart : today() });
     if (!saved.setupDone || Math.abs(saved.weightKg - d.weightKg) > 0.05) logWeight(d.weightKg);
     toast("Saved to your profile. Your targets are updated.");
-    navigate("/");
+    navigate("/today");
   };
 
   const props = { d, patch, withBf, bf, busy, save };

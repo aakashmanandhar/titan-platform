@@ -1,6 +1,6 @@
 import {
   Activity, Bot, Calculator, Cpu, Dumbbell, LayoutGrid, MoreHorizontal, Salad, ScanLine, Settings, ShieldCheck, Target,
-  Info,
+  Home,
   type LucideIcon,
 } from "lucide-react";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
@@ -44,7 +44,8 @@ const S = {
 };
 
 export const ROUTES: Route[] = [
-  { id: "today", path: "/", title: "Today", icon: LayoutGrid, tab: "today", key: "t", nav: "main", hint: "Rings, trend, meals and workout", screen: S.Today },
+  { id: "home", path: "/", title: "Home", icon: Home, tab: "more", key: "h", nav: "system", hint: "What Titan is and where to start", fullscreen: true, screen: S.Welcome },
+  { id: "today", path: "/today", title: "Today", icon: LayoutGrid, tab: "today", key: "t", nav: "main", hint: "Rings, trend, meals and workout", screen: S.Today },
   { id: "programs", path: "/programs", title: "Programs", short: "Plan", icon: Target, tab: "plan", key: "p", nav: "main", hint: "Your fat-loss or muscle program", screen: S.Programs },
   { id: "diet", path: "/diet", title: "Diet", short: "Food", icon: Salad, tab: "food", key: "d", nav: "main", hint: "Meals, macros and foods", screen: S.Diet },
   { id: "train", path: "/train", title: "Train", icon: Dumbbell, tab: "train", key: "w", nav: "main", hint: "Workouts and exercise library", screen: S.Train },
@@ -57,12 +58,11 @@ export const ROUTES: Route[] = [
   { id: "hood", path: "/under-the-hood", title: "Under the hood", short: "Pipeline", icon: Cpu, tab: "more", key: "u", nav: "system", hint: "Pipeline, data quality and models", screen: S.Hood },
   { id: "settings", path: "/settings", title: "Settings", icon: Settings, tab: "more", key: "s", nav: "system", hint: "Theme, install, export or delete data", screen: S.Settings },
   { id: "workout", path: "/train/workout/:day", title: "Workout", icon: Activity, tab: "train", fullscreen: true, parent: "/train", screen: S.Workout },
-  { id: "welcome", path: "/welcome", title: "About Titan", icon: Info, tab: "more", key: "h", nav: "system", hint: "What Titan does and how it is built", fullscreen: true, screen: S.Welcome },
   { id: "more", path: "/more", title: "More", icon: MoreHorizontal, tab: "more", screen: S.More },
 ];
 
 export const TABS: { tab: Tab; label: string; icon: LucideIcon; path: string }[] = [
-  { tab: "today", label: "Today", icon: LayoutGrid, path: "/" },
+  { tab: "today", label: "Today", icon: LayoutGrid, path: "/today" },
   { tab: "plan", label: "Plan", icon: Target, path: "/programs" },
   { tab: "food", label: "Food", icon: Salad, path: "/diet" },
   { tab: "train", label: "Train", icon: Dumbbell, path: "/train" },

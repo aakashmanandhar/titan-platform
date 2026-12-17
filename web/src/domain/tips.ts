@@ -10,7 +10,7 @@ export function coachTip(p: Profile, t: Targets, weights: WeightEntry[], session
   const last = weights[weights.length - 1];
   if (!p.setupDone) return { title: "Start with your numbers", body: "Two minutes in the calculator gives Titan your energy needs and a body-fat estimate, and everything else follows from there.", action: { label: "Open the calculator", to: "/calculator" } };
   if (t.floored) return { title: "Your intake is at the safe floor", body: "A faster pace would push calories below what is safe, so Titan holds them at the floor. A gentler pace usually works better long term.", action: { label: "Adjust your pace", to: "/programs" } };
-  if (!last || daysAgo(last.date) > 7) return { title: "Weigh in this week", body: "One or two weigh-ins a week, same time of day, are enough to see your trend through day-to-day water swings.", action: { label: "Log weight", to: "/?log=weight" } };
+  if (!last || daysAgo(last.date) > 7) return { title: "Weigh in this week", body: "One or two weigh-ins a week, same time of day, are enough to see your trend through day-to-day water swings.", action: { label: "Log weight", to: "/today?log=weight" } };
   const recent = sessions.filter((s) => daysAgo(s.date) <= 7).length;
   if (recent === 0) return { title: "Protect your muscle", body: "Resistance training two or three times a week is what tells your body to keep muscle while you are in a deficit.", action: { label: "See today's workout", to: "/train" } };
   if (eatenProtein < t.proteinG * 0.5 && new Date().getHours() >= 15) return { title: "Protein is behind today", body: `You are at ${Math.round(eatenProtein)} of ${t.proteinG} g. A protein-rich snack now makes dinner easier.`, action: { label: "See food ideas", to: "/diet" } };

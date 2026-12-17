@@ -26,7 +26,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
       <header className="m-nav chrome">
         <div className="m-nav-side">
           {root ? (
-            <Link to="/" className="m-brand" aria-label="Titan, today"><TitanMark size={26} tile={false} />Titan</Link>
+            <Link to="/" className="m-brand" aria-label="Titan home"><TitanMark size={26} tile={false} />Titan</Link>
           ) : (
             <button type="button" className="m-back" onClick={() => goBack(route.parent ?? "/more")} aria-label="Back">
               <Ic icon={ChevronLeft} size={24} />
