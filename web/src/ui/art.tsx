@@ -111,12 +111,21 @@ export function EmptyArt({ kind }: { kind: "weights" | "workouts" | "chat" | "se
 }
 
 /* ---------- Brand mark ---------- */
-export function TitanMark({ size = 28 }: { size?: number }) {
+/** Titan mark: Atlas's globe resting on a fluted column, on a two-step base. Follows the theme. */
+export function TitanMark({ size = 28, tile = true }: { size?: number; tile?: boolean }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" className="titan-mark">
-      <rect width="32" height="32" rx="9" className="tm-bg" />
-      <path d="M9 10h14M16 10v13" className="tm-t" />
-      <circle cx="16" cy="16" r="11.5" className="tm-ring" />
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={`titan-mark${tile ? " is-tile" : ""}`}>
+      {tile && <rect width="64" height="64" rx="16" className="tm-bg" />}
+      <circle cx="32" cy="15.5" r="10.5" className="tm-accent" />
+      <path d="M21.6 15.5h20.8" className="tm-cut" />
+      <ellipse cx="32" cy="15.5" rx="4.4" ry="10.5" className="tm-cut" />
+      <g className="tm-fg">
+        <rect x="14" y="29.5" width="36" height="5" rx="1.8" />
+        <path d="M24.9 34.5h14.2l1.3 16h-16.8z" />
+        <rect x="19.5" y="51.5" width="25" height="3.4" rx="1.1" />
+        <rect x="15" y="56" width="34" height="3.4" rx="1.1" />
+      </g>
+      <path d="M29.4 37.5v10M34.6 37.5v10" className="tm-cut tm-flute" />
     </svg>
   );
 }

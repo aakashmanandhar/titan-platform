@@ -3,6 +3,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { haptic } from "../app/platform";
 import { goBack, Link, navigate } from "../app/router";
 import { isTabRoot, TABS, type Route } from "../app/routes";
+import { TitanMark } from "../ui/art";
 import { Ic } from "../ui/core";
 import { usePageMeta } from "../ui/Page";
 
@@ -25,7 +26,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
       <header className="m-nav chrome">
         <div className="m-nav-side">
           {root ? (
-            <Link to="/" className="m-brand" aria-label="Titan, today">Titan</Link>
+            <Link to="/" className="m-brand" aria-label="Titan, today"><TitanMark size={26} tile={false} />Titan</Link>
           ) : (
             <button type="button" className="m-back" onClick={() => goBack(route.parent ?? "/more")} aria-label="Back">
               <Ic icon={ChevronLeft} size={24} />

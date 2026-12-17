@@ -17,7 +17,7 @@
   opacity: 0; transform: translateY(4px); transition: opacity var(--dur-2) var(--ease), transform var(--dur-2) var(--ease);
 }
 [data-title-collapsed] .m-nav-title { opacity: 1; transform: none; }
-.m-brand { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s-2); font-weight: 750; letter-spacing: -0.02em; font-size: 1.125rem; color: var(--brand); font-variation-settings: "wdth" 110; }
+.m-brand { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--s-2); font-weight: 750; letter-spacing: -0.02em; font-size: 1.125rem; color: var(--brand); font-variation-settings: "wdth" 110; }
 .m-back { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 var(--s-2) 0 0; color: var(--brand); font-weight: 550; font-size: 1.0625rem; }
 .m-icon-btn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); }
 .m-icon-btn:active { background: var(--raised); }
