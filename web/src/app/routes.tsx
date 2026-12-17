@@ -1,5 +1,6 @@
 import {
   Activity, Bot, Calculator, Cpu, Dumbbell, LayoutGrid, MoreHorizontal, Salad, ScanLine, Settings, ShieldCheck, Target,
+  Info,
   type LucideIcon,
 } from "lucide-react";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
@@ -39,6 +40,7 @@ const S = {
   Hood: lazy(() => import("../screens/UnderTheHood")),
   Settings: lazy(() => import("../screens/Settings")),
   More: lazy(() => import("../screens/More")),
+  Welcome: lazy(() => import("../screens/Welcome")),
 };
 
 export const ROUTES: Route[] = [
@@ -55,6 +57,7 @@ export const ROUTES: Route[] = [
   { id: "hood", path: "/under-the-hood", title: "Under the hood", short: "Pipeline", icon: Cpu, tab: "more", key: "u", nav: "system", hint: "Pipeline, data quality and models", screen: S.Hood },
   { id: "settings", path: "/settings", title: "Settings", icon: Settings, tab: "more", key: "s", nav: "system", hint: "Theme, install, export or delete data", screen: S.Settings },
   { id: "workout", path: "/train/workout/:day", title: "Workout", icon: Activity, tab: "train", fullscreen: true, parent: "/train", screen: S.Workout },
+  { id: "welcome", path: "/welcome", title: "About Titan", icon: Info, tab: "more", key: "h", nav: "system", hint: "What Titan does and how it is built", fullscreen: true, screen: S.Welcome },
   { id: "more", path: "/more", title: "More", icon: MoreHorizontal, tab: "more", screen: S.More },
 ];
 

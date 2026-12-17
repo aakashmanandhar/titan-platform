@@ -1,0 +1,235 @@
+import { ArrowRight, Bot, Check, Cpu, Database, Download, Dumbbell, HardDrive, Moon, ScanLine, ShieldCheck, Sun, Target, Trash2, UserX } from "lucide-react";
+import { useEffect, useMemo } from "react";
+import { navigate } from "../app/router";
+import { usePlatform } from "../app/platform";
+import { useTheme, toggleTheme } from "../app/theme";
+import { usePowderIndex, useSnapshot, type Meta, type Stats } from "../lib/data";
+import { update } from "../store/store";
+import { TitanMark } from "../ui/art";
+import { BodyFigure } from "../ui/BodyFigure";
+import { MacroBar } from "../ui/Chart";
+import { Button, Ic } from "../ui/core";
+import { ProductImage, Score, typeLabel } from "../ui/Product";
+import { Rings, type RingSpec } from "../ui/Ring";
+
+// The home page: what Titan is, what it does with which data, and how it is built. It is the first thing a new
+// visitor sees; everything on it is either real data from the snapshots or a clearly labelled example.
+
+interface ModelCard { metrics: { mae: number; baseline_mae: number; r2: number } }
+
+const EXAMPLE_RINGS: RingSpec[] = [
+  { label: "Calories", value: 1640, max: 2300, color: "var(--energy)", display: "1,640 / 2,300 kcal" },
+  { label: "Protein", value: 128, max: 162, color: "var(--protein)", display: "128 / 162 g" },
+  { label: "Workout", value: 1, max: 1, color: "var(--brand)", display: "Done" },
+];
+
+const PIPELINE = [
+  { icon: Database, title: "Open data in", body: "Open Food Facts, Open Prices, USDA FoodData Central, CDC NHANES and wger, ingested on a schedule." },
+  { icon: ShieldCheck, title: "Checked and modelled", body: "Bronze, silver and gold layers in dbt on Databricks, with contract tests and data-quality monitoring." },
+  { icon: Cpu, title: "Turned into answers", body: "A body-fat model gated in MLflow, the Titan score, a RAG coach with citations and an MCP server." },
+  { icon: HardDrive, title: "Served to you", body: "Gold snapshots and a small FastAPI, cached by this app so it works offline and keeps your data local." },
+];
+
+export default function Welcome() {
+  const platform = usePlatform();
+  const { theme } = useTheme();
+  const meta = useSnapshot<Meta>("meta.json");
+  const stats = useSnapshot<Stats>("stats.json");
+  const card = useSnapshot<ModelCard>("body_fat_model_card.json");
+  const idx = usePowderIndex();
+  const mobile = platform === "mobile";
+
+  useEffect(() => {
+    document.title = "Titan · Health and body composition, built on open data";
+  }, []);
+
+  // best three with third-party testing if the data has them, otherwise the best three overall
+  const { top, caption } = useMemo(() => {
+    const clean = (idx.data ?? []).filter((r) => !r.flag_amino_spiking).sort((a, b) => b.titan_score - a.titan_score);
+    const verified = clean.filter((r) => r.certification_status === "verified");
+    const tested = clean.filter((r) => r.certification_status !== "none");
+    if (verified.length >= 3) return { top: verified.slice(0, 3), caption: "Top third-party verified powders in today's data." };
+    if (tested.length >= 3) return { top: tested.slice(0, 3), caption: "Top powders with a testing claim in today's data." };
+    return { top: clean.slice(0, 3), caption: "Top-scoring powders in today's data." };
+  }, [idx.data]);
+  const open = (to = "/") => {
+    update("settings", { welcomed: true });
+    navigate(to);
+  };
+
+  const fmt = (n: number | undefined) => (n == null ? "…" : n.toLocaleString());
+  const figures = [
+    { value: fmt(stats.data?.powders), label: "protein powders scored" },
+    { value: fmt(meta.data?.files["foods.json"]), label: "foods for meal plans" },
+    { value: fmt(meta.data?.files["exercises.json"]), label: "exercises with muscles" },
+    { value: card.data ? `±${card.data.metrics.mae.toFixed(1)}` : "…", label: "points typical body-fat error" },
+  ];
+
+  return (
+    <div className={`home${mobile ? " is-mobile" : ""}`}>
+      <header className="home-nav chrome">
+        <a className="brand home-brand" href={import.meta.env.BASE_URL} onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }}>
+          <TitanMark size={32} /><span>Titan</span>
+        </a>
+        <nav className="home-links" aria-label="Page sections">
+          {!mobile && <><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#built">How it's built</a></>}
+          <button type="button" className="btn btn-ghost btn-icon btn-md" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
+            <Ic icon={theme === "dark" ? Sun : Moon} size={20} />
+          </button>
+          <Button variant="primary" size={mobile ? "sm" : "md"} onClick={() => open()}>Open the app</Button>
+        </nav>
+      </header>
+
+      <div className="home-main">
+        {/* ---------- hero ---------- */}
+        <section className="home-hero" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <p className="hero-kicker"><Ic icon={HardDrive} size={16} />No account. Your data stays on this device.</p>
+            <h1 id="hero-title" className="hero-title">Strength you can measure.</h1>
+            <p className="hero-lead">
+              Titan turns open nutrition and health data into a plan you can follow: protein powders ranked on what is really in them,
+              a 16-week program with meals and workouts, and a coach that shows its sources.
+            </p>
+            <div className="hero-ctas">
+              <Button variant="primary" size="lg" block={mobile} onClick={() => open("/calculator")}>Start with your numbers</Button>
+              <Button size="lg" block={mobile} onClick={() => open("/proteins")}>Browse protein rankings</Button>
+            </div>
+          </div>
+          <div className="hero-visual" aria-label="Example of the Today screen">
+            <div className="hero-orbit" aria-hidden="true" />
+            <div className="hero-card">
+              <div className="row-between small"><span className="strong">Today</span><span className="muted">Example</span></div>
+              <Rings rings={EXAMPLE_RINGS} size={mobile ? 204 : 212} center={<div className="ring-center"><span className="metric ring-big">660</span><span className="small muted">kcal left</span></div>} />
+              <MacroBar protein={128} carbs={176} fat={52} compact />
+              <div className="hero-rows">
+                <div><Ic icon={Check} size={16} className="t-good" /><span className="grow">Upper B · 5 exercises</span><span className="small muted">Done</span></div>
+                <div><Ic icon={Target} size={16} className="t-brand" /><span className="grow">Week 9 of 16 · lose fat</span><span className="small muted num">−3.6 kg</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- real numbers ---------- */}
+        <section className="home-figures" aria-label="Titan in numbers">
+          {figures.map((f) => (
+            <div key={f.label}><span className="metric home-figure">{f.value}</span><span className="small muted">{f.label}</span></div>
+          ))}
+        </section>
+
+        {/* ---------- features ---------- */}
+        <section id="features" className="home-section" aria-labelledby="features-title">
+          <h2 id="features-title" className="home-h2">Everything a plan needs, in one place.</h2>
+          <div className="bento">
+            <article className="bento-card b-proteins">
+              <div className="bento-head"><Ic icon={ShieldCheck} size={20} className="t-brand" /><h3>Protein rankings</h3></div>
+              <p className="muted">Every powder scored on protein per 100 g, protein quality, sugar and third-party testing. Flags for amino spiking and added sugar, and side-by-side compare.</p>
+              <ul className="bento-list" aria-label="Top verified powders right now">
+                {(top.length ? top : Array.from({ length: 3 }, () => null)).map((r, i) => (
+                  <li key={r?.product_code ?? i}>
+                    {r ? (
+                      <button type="button" className="bento-row" onClick={() => open(`/proteins/${r.product_code}`)}>
+                        <ProductImage img={r.img} name={r.product_name} size={40} />
+                        <span className="row-main"><span className="row-title">{r.product_name}</span><span className="row-sub">{r.brand ?? "Unknown brand"} · {typeLabel(r.protein_type)}</span></span>
+                        <Score value={r.titan_score} size={36} label={false} />
+                      </button>
+                    ) : <span className="bento-row is-placeholder" />}
+                  </li>
+                ))}
+              </ul>
+              <span className="small muted">{caption}</span>
+            </article>
+
+            <article className="bento-card b-projection">
+              <div className="bento-head"><Ic icon={ScanLine} size={20} className="t-brand" /><h3>Body projection</h3></div>
+              <p className="muted">See what 16 weeks of your plan could do to fat and lean mass, week by week. A model, clearly labelled as an estimate.</p>
+              <div className="bento-figs" role="img" aria-label="Example: now 80.8 kg, week 16 about 75.8 kg with less fat and nearly the same lean mass">
+                <figure><BodyFigure sex="male" heightCm={180} fatKg={18.1} leanKg={62.7} /><figcaption className="small muted">Now</figcaption></figure>
+                <figure><BodyFigure sex="male" heightCm={180} fatKg={14.0} leanKg={61.8} ghost={{ fatKg: 18.1, leanKg: 62.7 }} /><figcaption className="small">Week 16</figcaption></figure>
+              </div>
+            </article>
+
+            <article className="bento-card b-plan">
+              <div className="bento-head"><Ic icon={Target} size={20} className="t-brand" /><h3>Plan and meals</h3></div>
+              <p className="muted">Calories and protein from your own numbers, with safe limits built in, and a week of meals built from USDA foods.</p>
+              <div className="plan-demo">
+                <div><span className="metric t-energy">2,300</span><span className="small muted">kcal a day</span></div>
+                <div><span className="metric t-protein">162 g</span><span className="small muted">protein</span></div>
+              </div>
+              <MacroBar protein={162} carbs={240} fat={64} />
+            </article>
+
+            <article className="bento-card b-train">
+              <div className="bento-head"><Ic icon={Dumbbell} size={20} className="t-brand" /><h3>Workout mode</h3></div>
+              <p className="muted">A focused, full-screen workout with big set buttons and a rest timer, and a 986-exercise library with the muscles each one works.</p>
+              <div className="sets-demo" aria-hidden="true">
+                {[["1", "60 kg", "10", true], ["2", "60 kg", "9", true], ["3", "60 kg", "8", false]].map(([n, kg, reps, done]) => (
+                  <div key={n as string} className={`set-demo${done ? " is-done" : ""}`}><span className="num muted">{n}</span><span className="num strong">{kg}</span><span className="num strong">{reps} reps</span><span className="set-dot">{done && <Check size={14} strokeWidth={2.5} />}</span></div>
+                ))}
+              </div>
+            </article>
+
+            <article className="bento-card b-coach">
+              <div className="bento-head"><Ic icon={Bot} size={20} className="t-brand" /><h3>A coach that cites</h3></div>
+              <p className="muted">Ask about food, training or your numbers. Answers come from NIH fact sheets and Titan's method notes, with numbered sources.</p>
+              <div className="coach-demo" aria-hidden="true">
+                <div className="bubble is-user"><p>Why does weight loss slow down?</p></div>
+                <div className="bubble is-coach"><p>As you get lighter you burn less moving a smaller body<span className="cite">1</span>, and your body adapts a little at rest<span className="cite">2</span>.</p></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* ---------- privacy ---------- */}
+        <section id="privacy" className="home-section home-privacy" aria-labelledby="privacy-title">
+          <div className="privacy-copy">
+            <h2 id="privacy-title" className="home-h2">Your data never leaves this device.</h2>
+            <p className="muted">Titan has no accounts and no tracking. Your profile, weigh-ins, meals, workouts and coach chats live in this browser's storage. The server only ever sees a body-fat calculation or a coach question, and keeps neither.</p>
+          </div>
+          <ul className="privacy-list">
+            <li><Ic icon={UserX} size={22} /><div><span className="strong">No sign-up</span><span className="small muted">Open it and start. Nothing to create or remember.</span></div></li>
+            <li><Ic icon={HardDrive} size={22} /><div><span className="strong">Stored locally</span><span className="small muted">Works offline once installed, on phone or desktop.</span></div></li>
+            <li><Ic icon={Download} size={22} /><div><span className="strong">Export any time</span><span className="small muted">Download everything as one file from Settings.</span></div></li>
+            <li><Ic icon={Trash2} size={22} /><div><span className="strong">Delete in one tap</span><span className="small muted">Removes every trace from this device.</span></div></li>
+          </ul>
+        </section>
+
+        {/* ---------- how it's built ---------- */}
+        <section id="built" className="home-section" aria-labelledby="built-title">
+          <h2 id="built-title" className="home-h2">Built like a production data platform.</h2>
+          <p className="muted measure">Titan is a working example of modern data and AI engineering, from raw open data to the screen in your hand.</p>
+          <ol className="flow">
+            {PIPELINE.map((s, i) => (
+              <li key={s.title} className="flow-step">
+                <span className="flow-n num" aria-hidden="true">{i + 1}</span>
+                <Ic icon={s.icon} size={22} className="t-brand" />
+                <h3>{s.title}</h3>
+                <p className="small muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="row wrap">
+            <Button icon={Cpu} onClick={() => open("/under-the-hood")}>See the pipeline, data quality and models</Button>
+            <a className="link" href="https://github.com/aakashmanandhar/titan-platform" target="_blank" rel="noreferrer">Source on GitHub</a>
+          </div>
+        </section>
+
+        {/* ---------- closing ---------- */}
+        <section className="home-cta" aria-labelledby="cta-title">
+          <TitanMark size={56} />
+          <h2 id="cta-title" className="home-h2">Start with two minutes and four numbers.</h2>
+          <p className="muted">Age, height, weight and waist. Titan does the rest.</p>
+          <Button variant="primary" size="lg" icon={ArrowRight} onClick={() => open("/calculator")}>Start with your numbers</Button>
+        </section>
+
+        <p className="home-disclaimer small muted">Titan gives general information, not medical advice. Talk to a doctor or dietitian before changing how you eat or train, especially if you have a health condition, are pregnant or are under 18.</p>
+      </div>
+
+      <footer className="home-foot">
+        <div className="row"><TitanMark size={22} tile={false} /><span className="small muted">Data: Open Food Facts and Open Prices (ODbL), USDA FoodData Central, CDC NHANES, wger (CC BY-SA).</span></div>
+        <p className="small">Designed and developed by <a className="link" href="https://aakashmanandhar.tech/" target="_blank" rel="noreferrer">Aakash Manandhar</a> ·{" "}
+          <a className="link" href="https://www.linkedin.com/in/aakashmanandhar/" target="_blank" rel="noreferrer">LinkedIn</a> ·{" "}
+          <a className="link" href="https://github.com/aakashmanandhar" target="_blank" rel="noreferrer">GitHub</a></p>
+      </footer>
+    </div>
+  );
+}

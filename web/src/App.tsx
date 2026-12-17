@@ -8,6 +8,7 @@ import { EmptyArt } from "./ui/art";
 import { Button, EmptyState, Skeleton } from "./ui/core";
 import { Page } from "./ui/Page";
 import { Toaster } from "./ui/Toast";
+import { get } from "./store/store";
 
 function Loading() {
   return (
@@ -41,6 +42,12 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.platform = platform;
   }, [platform]);
+
+  // first visit with no profile: show the home page once, then the app opens straight to Today
+  useEffect(() => {
+    const s = get("settings");
+    if (path === "/" && !s.welcomed && !get("profile").setupDone) navigate("/welcome", { replace: true });
+  }, [path]);
 
   // the More screen only exists on phones; wider screens have the sidebar
   useEffect(() => {
