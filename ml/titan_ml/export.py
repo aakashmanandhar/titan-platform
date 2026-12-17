@@ -31,8 +31,8 @@ INDEX_COLS = [
     "protein_g_100g", "is_vegan", "certification_status", "flag_amino_spiking", "score_protein_density",
     "score_protein_quality", "score_low_sugar", "score_certification",
 ]
-FOOD_COLS = ["fdc_id", "food_name", "food_category", "energy_kcal_100g", "protein_g_100g", "fat_g_100g",
-             "carbs_g_100g", "protein_g_per_100kcal", "origin"]
+FOOD_COLS = ["fdc_id", "food_name", "food_group", "energy_kcal_100g", "protein_g_100g", "fat_g_100g",
+             "carbs_g_100g", "protein_g_per_100kcal", "origin", "is_meal_friendly"]
 EXERCISE_COLS = ["exercise_id", "exercise_name", "category", "equipment", "primary_muscles", "secondary_muscles",
                  "is_bodyweight", "is_cardio"]
 

@@ -91,7 +91,14 @@ models:
     description: USDA whole foods ranked by protein per 100 kcal (diet planner + food-vs-powder comparison).
     columns:
       - {name: fdc_id, data_tests: [unique, not_null]}
-      - {name: origin, data_tests: [{accepted_values: {arguments: {values: ['plant', 'animal']}}}]}
+      - {name: origin, data_tests: [{accepted_values: {arguments: {values: ['plant', 'animal', 'mixed']}}}]}
+      - name: food_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['meat', 'poultry', 'fish_seafood', 'dairy', 'egg', 'legume_soy', 'nut_seed', 'grain', 'vegetable', 'fruit', 'prepared_or_other']
+      - {name: is_meal_friendly, data_tests: [not_null]}
 
   - name: dim_exercise
     columns:

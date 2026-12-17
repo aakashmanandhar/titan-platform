@@ -106,9 +106,9 @@ def protein_food_sources(origin: str | None = None, limit: int = 8) -> list[dict
     """Whole foods ranked by protein per 100 kcal (USDA FoodData Central).
 
     Args:
-        origin: optional "plant" or "animal".
+        origin: optional "plant", "animal" or "mixed" (prepared foods).
         limit: maximum results (1-30).
     """
     rows = [f for f in _snapshot("foods.json") if origin in (None, f.get("origin"))]
-    return [{k: f.get(k) for k in ("food_name", "protein_g_100g", "energy_kcal_100g",
-                                   "protein_g_per_100kcal", "origin")} for f in rows[:max(1, min(limit, 30))]]
+    keys = ("food_name", "protein_g_100g", "energy_kcal_100g", "protein_g_per_100kcal", "origin", "food_group")
+    return [{k: f.get(k) for k in keys} for f in rows[: max(1, min(limit, 30))]]
