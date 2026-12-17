@@ -143,3 +143,5 @@
     scroll-behavior: auto !important;
   }
 }
+:root, [data-theme="dark"] { --body-lean: #8F93FA; --body-fat: #F0B95A; }
+[data-theme="light"] { --body-lean: #4B4ED6; --body-fat: #D39A3A; }

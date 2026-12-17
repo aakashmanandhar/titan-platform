@@ -16,7 +16,7 @@ const GROUPS: { id: Route["nav"]; label: string }[] = [
   { id: "insight", label: "Insights" },
   { id: "system", label: "System" },
 ];
-const RANGE_PAGES = new Set(["today", "projection"]);
+const RANGE_PAGES = new Set(["today"]);
 
 export function WebShell({ route, children }: { route: Route; children: ReactNode }) {
   const platform = usePlatform();
