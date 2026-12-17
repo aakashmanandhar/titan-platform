@@ -10,7 +10,6 @@ import { BodyFigure } from "../ui/BodyFigure";
 import { MacroBar } from "../ui/Chart";
 import { Button, Ic } from "../ui/core";
 import { ProductImage, Score, typeLabel } from "../ui/Product";
-import { Rings, type RingSpec } from "../ui/Ring";
 import { startSample } from "../domain/sample";
 import { Sheet } from "../ui/Sheet";
 
@@ -19,11 +18,62 @@ import { Sheet } from "../ui/Sheet";
 
 interface ModelCard { metrics: { mae: number; baseline_mae: number; r2: number } }
 
-const EXAMPLE_RINGS: RingSpec[] = [
-  { label: "Calories", value: 1640, max: 2300, color: "var(--energy)", display: "1,640 / 2,300 kcal" },
-  { label: "Protein", value: 128, max: 162, color: "var(--protein)", display: "128 / 162 g" },
-  { label: "Workout", value: 1, max: 1, color: "var(--brand)", display: "Done" },
-];
+// Example numbers for the hero preview; the card is labelled "Example" so it is never mistaken for real data
+const PREVIEW = {
+  left: 660,
+  meters: [
+    { label: "Calories", value: 1640, max: 2300, unit: "kcal" },
+    { label: "Protein", value: 128, max: 162, unit: "g" },
+    { label: "Steps", value: 7400, max: 9000, unit: "" },
+  ],
+  // 8 weeks of trend weight, kg
+  trend: [84.4, 84.0, 83.5, 83.1, 82.6, 82.2, 81.7, 81.3, 80.8],
+};
+
+/** Compact, flat "Today" summary for the hero: one headline number, three meters, a trend line, two chips. */
+function HeroPreview() {
+  const t = PREVIEW.trend;
+  const [w, h, pad] = [240, 64, 6];
+  const min = Math.min(...t), max = Math.max(...t);
+  const pts = t.map((v, i) => [pad + (i / (t.length - 1)) * (w - pad * 2), pad + ((max - v) / (max - min)) * (h - pad * 2)]);
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+  const area = `${line}L${pts[pts.length - 1][0]},${h}L${pts[0][0]},${h}Z`;
+  const [lx, ly] = pts[pts.length - 1];
+  return (
+    <figure className="preview" aria-label="Example of the Today screen: 660 kcal left, calories 1,640 of 2,300, protein 128 of 162 grams, weight down 3.6 kilograms in 8 weeks">
+      <div className="preview-head">
+        <span className="strong">Today</span>
+        <span className="preview-tag">Example</span>
+      </div>
+      <div className="preview-hero">
+        <span className="metric preview-num">{PREVIEW.left}</span>
+        <span className="muted">kcal left today</span>
+      </div>
+      <ul className="preview-meters" aria-hidden="true">
+        {PREVIEW.meters.map((m) => (
+          <li key={m.label}>
+            <div className="preview-meter-top"><span>{m.label}</span><span className="num">{m.value.toLocaleString()}<span className="muted"> / {m.max.toLocaleString()}{m.unit && ` ${m.unit}`}</span></span></div>
+            <div className="preview-bar"><span style={{ transform: `scaleX(${m.value / m.max})` }} /></div>
+          </li>
+        ))}
+      </ul>
+      <div className="preview-trend" aria-hidden="true">
+        <div className="preview-meter-top"><span>Weight trend</span><span className="num strong">−3.6 kg <span className="muted">· 8 wks</span></span></div>
+        <div className="spark-wrap">
+          <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="preview-spark">
+            <path d={area} className="spark-area" />
+            <path d={line} className="spark-line" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="spark-dot" style={{ left: `${(lx / w) * 100}%`, top: `${(ly / h) * 100}%` }} />
+        </div>
+      </div>
+      <div className="preview-chips" aria-hidden="true">
+        <span><Check size={14} strokeWidth={2.5} className="t-good" />Upper B done</span>
+        <span><Target size={14} className="t-brand" />Week 9 of 16</span>
+      </div>
+    </figure>
+  );
+}
 
 // every screen of the app, in sidebar order, for the header and the Explore grid
 const APP = ROUTES.filter((r) => r.nav && r.id !== "home");
@@ -103,17 +153,8 @@ export default function Welcome() {
               <Button variant="ghost" size="lg" block={mobile} icon={FlaskConical} onClick={async () => { await startSample(); navigate("/insights"); }}>Explore with sample data</Button>
             </div>
           </div>
-          <div className="hero-visual" aria-label="Example of the Today screen">
-            <div className="hero-orbit" aria-hidden="true" />
-            <div className="hero-card">
-              <div className="row-between small"><span className="strong">Today</span><span className="muted">Example</span></div>
-              <Rings rings={EXAMPLE_RINGS} size={mobile ? 204 : 212} center={<div className="ring-center"><span className="metric ring-big">660</span><span className="small muted">kcal left</span></div>} />
-              <MacroBar protein={128} carbs={176} fat={52} compact />
-              <div className="hero-rows">
-                <div><Ic icon={Check} size={16} className="t-good" /><span className="grow">Upper B · 5 exercises</span><span className="small muted">Done</span></div>
-                <div><Ic icon={Target} size={16} className="t-brand" /><span className="grow">Week 9 of 16 · lose fat</span><span className="small muted num">−3.6 kg</span></div>
-              </div>
-            </div>
+          <div className="hero-visual">
+            <HeroPreview />
           </div>
         </section>
 
