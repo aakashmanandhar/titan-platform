@@ -1,0 +1,40 @@
+# Titan on the VPS: docker compose -p titan -f compose.web.yaml up -d --build
+# Two small containers behind the host nginx (same pattern as Aurora and Odyssey):
+#   web  - the built app, served by nginx on 127.0.0.1:8023; forwards /titan/api/ to the api container
+#   api  - stateless FastAPI (body-fat model, coach); not published on any host port
+# Data is produced on the Mac (scripts/local_refresh.sh) and copied to /srv/titan by scripts/sync_to_server.sh.
+services:
+  web:
+    build: ./web
+    image: titan-web
+    container_name: titan-web
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8023:80"
+    volumes:
+      - /srv/titan/data:/srv/titan/data:ro
+    mem_limit: 64m
+
+  api:
+    build: {context: ., dockerfile: infra/docker/Dockerfile.api}
+    image: titan-api
+    container_name: titan-api
+    restart: unless-stopped
+    environment:
+      TITAN_API_ROOT_PATH: /titan/api
+      TITAN_ARTIFACT_DIR: /srv/titan/model
+      TITAN_SNAPSHOT_DIR: /srv/titan/data
+      TITAN_SERVING_DIR: /srv/titan/serving
+      TITAN_TRACING: "0"            # no traces: the API stores nothing about requests
+      # optional: without a key the coach answers extractively from its sources
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      TITAN_RATE_LIMIT_SALT: ${TITAN_RATE_LIMIT_SALT:-titan}
+    volumes:
+      - /srv/titan/model:/srv/titan/model:ro
+      - /srv/titan/data:/srv/titan/data:ro
+      - /srv/titan/serving:/srv/titan/serving:ro
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 384m

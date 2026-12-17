@@ -8,13 +8,22 @@ from .chunking import Chunk, Document, chunk_document
 from .embeddings import Embedder, get_embedder
 from .store import Hit, MemoryStore, PgVectorStore
 
-try:  # MLflow Tracing: spans for retrieval and generation (no-op if MLflow is absent)
-    import mlflow
 
-    trace = mlflow.trace
-except Exception:  # pragma: no cover
-    def trace(*a, **k):
-        return (lambda f: f) if not a or not callable(a[0]) else a[0]
+def _no_trace(*a, **k):
+    return (lambda f: f) if not a or not callable(a[0]) else a[0]
+
+
+# MLflow Tracing: spans for retrieval and generation in development and evals. Off in production
+# (TITAN_TRACING=0): traces would hold users' questions, and the API promises to store nothing.
+if os.getenv("TITAN_TRACING", "1") == "0":
+    trace = _no_trace
+else:
+    try:
+        import mlflow
+
+        trace = mlflow.trace
+    except Exception:  # pragma: no cover - MLflow absent
+        trace = _no_trace
 
 
 class KnowledgeBase:

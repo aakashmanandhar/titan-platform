@@ -1,0 +1,5 @@
+# Versions the model artifacts are trained with (scripts/local_refresh.sh on the Mac).
+# A pickled scikit-learn model is only guaranteed to load with the same version; keep these in step.
+scikit-learn==1.10.0
+numpy==2.5.5
+joblib==1.6.0
