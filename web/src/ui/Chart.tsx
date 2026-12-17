@@ -4,7 +4,8 @@ import { usePlatform } from "../app/platform";
 // Dependency-free SVG charts. Web: hover crosshair + tooltip, 5-7 ticks. Mobile: tap to inspect, 3 ticks.
 
 export interface Point { x: number; y: number }
-export interface Series { label: string; color: string; points: Point[]; area?: boolean; dashed?: boolean }
+export interface Series { label: string; color: string; points: Point[]; area?: boolean; dashed?: boolean; dots?: boolean }
+export interface Range { label: string; color: string; lo: Point[]; hi: Point[] }
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -29,8 +30,8 @@ function niceTicks(min: number, max: number, count: number) {
   return out;
 }
 
-export function LineChart({ series, height = 220, yFormat = (v) => String(Math.round(v)), xFormat = (v) => String(v), band, label, yPad = 0.08, xTitle }: {
-  series: Series[]; height?: number; yFormat?: (v: number) => string; xFormat?: (v: number) => string;
+export function LineChart({ series, ranges = [], height = 220, yFormat = (v) => String(Math.round(v)), xFormat = (v) => String(v), band, label, yPad = 0.08, xTitle }: {
+  series: Series[]; ranges?: Range[]; height?: number; yFormat?: (v: number) => string; xFormat?: (v: number) => string;
   band?: { y0: number; y1: number; label: string }; label: string; yPad?: number; xTitle?: string;
 }) {
   const platform = usePlatform();
@@ -39,7 +40,7 @@ export function LineChart({ series, height = 220, yFormat = (v) => String(Math.r
   const [hover, setHover] = useState<number | null>(null);
   const pad = { l: mobile ? 40 : 48, r: 12, t: 12, b: 28 };
 
-  const all = series.flatMap((s) => s.points);
+  const all = series.flatMap((s) => s.points).concat(ranges.flatMap((r) => [...r.lo, ...r.hi]));
   const geo = useMemo(() => {
     if (!all.length || !width) return null;
     const xs = all.map((p) => p.x);
@@ -59,7 +60,7 @@ export function LineChart({ series, height = 220, yFormat = (v) => String(Math.r
     const xt = uniq.length <= xCount ? uniq : Array.from({ length: xCount }, (_, i) => uniq[Math.round((i / (xCount - 1)) * (uniq.length - 1))]);
     return { sx, sy, yt, xt, uniq, x0, x1, iw, ih };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [series, width, height, band, mobile]);
+  }, [series, ranges, width, height, band, mobile]);
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     if (!geo) return;
@@ -74,9 +75,10 @@ export function LineChart({ series, height = 220, yFormat = (v) => String(Math.r
 
   const path = (pts: Point[]) => (geo ? pts.map((p, i) => `${i ? "L" : "M"}${geo.sx(p.x).toFixed(1)},${geo.sy(p.y).toFixed(1)}`).join("") : "");
   const hoverRows = hover == null ? [] : series.map((s) => ({ s, p: s.points.find((p) => p.x === hover) })).filter((r) => r.p);
+  const hoverRanges = hover == null ? [] : ranges.map((r) => ({ r, lo: r.lo.find((p) => p.x === hover), hi: r.hi.find((p) => p.x === hover) })).filter((x) => x.lo && x.hi);
 
   return (
-    <div className="chart" ref={ref}>
+    <div className="chart" ref={ref} style={{ minHeight: height }}>
       {geo && (
         <svg width={width} height={height} role="img" aria-label={label} onPointerMove={onMove} onPointerDown={onMove}
           onPointerLeave={() => !mobile && setHover(null)}>
@@ -95,7 +97,15 @@ export function LineChart({ series, height = 220, yFormat = (v) => String(Math.r
           {geo.xt.map((t) => (
             <text key={t} className="chart-xlabel" x={geo.sx(t)} y={height - 8} textAnchor="middle">{xFormat(t)}</text>
           ))}
-          {series.map((s) => (
+          {ranges.map((r) => (
+            <path key={r.label} className="chart-range" style={{ fill: r.color }}
+              d={`${path(r.hi)}${[...r.lo].reverse().map((p) => `L${geo.sx(p.x).toFixed(1)},${geo.sy(p.y).toFixed(1)}`).join("")}Z`} />
+          ))}
+          {series.map((s) => s.dots ? (
+            <g key={s.label} className="chart-dots">
+              {s.points.map((p) => <circle key={p.x} cx={geo.sx(p.x)} cy={geo.sy(p.y)} r={2.6} style={{ fill: s.color }} />)}
+            </g>
+          ) : (
             <g key={s.label} className="chart-series">
               {s.area && s.points.length > 1 && (
                 <path d={`${path(s.points)}L${geo.sx(s.points[s.points.length - 1].x)},${pad.t + geo.ih}L${geo.sx(s.points[0].x)},${pad.t + geo.ih}Z`}
@@ -113,17 +123,21 @@ export function LineChart({ series, height = 220, yFormat = (v) => String(Math.r
           )}
         </svg>
       )}
-      {geo && hover != null && hoverRows.length > 0 && (
+      {geo && hover != null && (hoverRows.length > 0 || hoverRanges.length > 0) && (
         <div className="chart-tip" style={{ left: Math.min(Math.max(geo.sx(hover), 80), width - 80) }}>
           <strong className="num">{xFormat(hover)}</strong>
           {hoverRows.map(({ s, p }) => (
             <span key={s.label} className="num"><i style={{ background: s.color }} />{s.label}: {yFormat(p!.y)}</span>
           ))}
+          {hoverRanges.map(({ r, lo, hi }) => (
+            <span key={r.label} className="num"><i style={{ background: r.color, opacity: 0.4 }} />{r.label}: {yFormat(lo!.y)}–{yFormat(hi!.y)}</span>
+          ))}
         </div>
       )}
-      {series.length > 1 && (
+      {series.length + ranges.length > 1 && (
         <ul className="chart-legend">
-          {series.map((s) => <li key={s.label}><i style={{ background: s.color }} className={s.dashed ? "is-dashed" : ""} />{s.label}</li>)}
+          {series.map((s) => <li key={s.label}><i style={{ background: s.color }} className={s.dashed ? "is-dashed" : s.dots ? "is-dot" : ""} />{s.label}</li>)}
+          {ranges.map((r) => <li key={r.label}><i style={{ background: r.color }} className="is-range" />{r.label}</li>)}
         </ul>
       )}
       {xTitle && <p className="sr-only">{xTitle}</p>}

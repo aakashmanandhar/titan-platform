@@ -13,16 +13,17 @@ export const SCHEME: Record<Goal, Omit<Scheme, "days">> = {
 };
 
 const SPLITS: Record<3 | 4, { name: string; focus: string; slots: string[] }[]> = {
+  // weekly volume lands near 9-18 working sets per major muscle group, the range most people grow on
   3: [
-    { name: "Full body A", focus: "Squat, push, pull", slots: ["Legs", "Chest", "Back", "Shoulders", "Abs"] },
-    { name: "Full body B", focus: "Hinge, press, row", slots: ["Legs", "Shoulders", "Back", "Arms", "Abs"] },
-    { name: "Full body C", focus: "Single leg, push, pull", slots: ["Legs", "Chest", "Back", "Arms", "Calves"] },
+    { name: "Full body A", focus: "Squat, push, pull", slots: ["Legs", "Chest", "Back", "Legs", "Shoulders", "Arms"] },
+    { name: "Full body B", focus: "Hinge, press, row", slots: ["Legs", "Back", "Chest", "Legs", "Shoulders", "Abs"] },
+    { name: "Full body C", focus: "Single leg, push, pull", slots: ["Legs", "Chest", "Back", "Back", "Arms", "Calves"] },
   ],
   4: [
-    { name: "Upper A", focus: "Chest and back", slots: ["Chest", "Back", "Shoulders", "Arms", "Arms"] },
-    { name: "Lower A", focus: "Squat focus", slots: ["Legs", "Legs", "Calves", "Abs"] },
-    { name: "Upper B", focus: "Back and shoulders", slots: ["Back", "Chest", "Shoulders", "Arms", "Abs"] },
-    { name: "Lower B", focus: "Hinge focus", slots: ["Legs", "Legs", "Calves", "Abs"] },
+    { name: "Upper A", focus: "Chest and back", slots: ["Chest", "Back", "Chest", "Back", "Shoulders", "Arms"] },
+    { name: "Lower A", focus: "Squat focus", slots: ["Legs", "Legs", "Legs", "Calves", "Abs"] },
+    { name: "Upper B", focus: "Back and shoulders", slots: ["Back", "Chest", "Back", "Shoulders", "Arms", "Arms"] },
+    { name: "Lower B", focus: "Hinge focus", slots: ["Legs", "Legs", "Legs", "Calves", "Abs"] },
   ],
 };
 /** Which weekdays (0 = Monday) are training days. */

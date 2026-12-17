@@ -25,6 +25,9 @@ export interface Profile {
   trainingDays: 3 | 4;
   equipment: "gym" | "home";
   programStart: string; // YYYY-MM-DD
+  goalWeightKg?: number;
+  /** measured maintenance (kcal) the user chose to use instead of the formula */
+  tdeeOverride?: number;
   setupDone: boolean;
 }
 
@@ -32,7 +35,7 @@ export interface WeightEntry { date: string; kg: number }
 export interface SetLog { exerciseId: number; name: string; reps: number; kg: number | null }
 export interface Session { id: string; date: string; day: string; durationSec: number; sets: SetLog[] }
 export interface ChatMessage { id: string; role: "user" | "coach"; text: string; citations?: { n: number; title: string; section: string; source_url: string }[]; flags?: string[]; at: string }
-export interface Settings { sidebarCollapsed: boolean; installDismissed: boolean; range: "7d" | "30d" | "90d" | "1y"; coachConsent: boolean }
+export interface Settings { sidebarCollapsed: boolean; installDismissed: boolean; range: "7d" | "30d" | "90d" | "1y"; coachConsent: boolean; sample: boolean }
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -45,7 +48,7 @@ export const DEFAULTS = {
   meals: {} as Record<string, string[]>, // date -> eaten meal slot ids
   sessions: [] as Session[],
   chat: [] as ChatMessage[],
-  settings: { sidebarCollapsed: false, installDismissed: false, range: "30d", coachConsent: false } as Settings,
+  settings: { sidebarCollapsed: false, installDismissed: false, range: "30d", coachConsent: false, sample: false } as Settings,
 };
 
 type Keys = typeof DEFAULTS;
@@ -122,6 +125,29 @@ export function importData(json: string) {
   const parsed = JSON.parse(json);
   if (parsed?.app !== "titan" || typeof parsed.data !== "object") throw new Error("This file is not a Titan export.");
   for (const k of Object.keys(DEFAULTS) as Key[]) if (parsed.data[k] !== undefined) set(k, parsed.data[k]);
+}
+
+/** Sample mode: your own data is set aside (on this device) and restored when you leave sample mode. */
+export async function loadSample(data: { profile: Profile; weights: WeightEntry[]; meals: Record<string, string[]>; sessions: Session[] }) {
+  if (!state.settings.sample) await put("backup", { profile: state.profile, weights: state.weights, meals: state.meals, sessions: state.sessions, chat: state.chat });
+  set("profile", data.profile);
+  set("weights", data.weights);
+  set("meals", data.meals);
+  set("sessions", data.sessions);
+  set("chat", []);
+  update("settings", { sample: true });
+}
+
+export async function leaveSample() {
+  const all = await getAll();
+  const b = all.backup as Partial<Keys> | undefined;
+  set("profile", b?.profile ?? structuredClone(DEFAULTS.profile));
+  set("weights", b?.weights ?? []);
+  set("meals", b?.meals ?? {});
+  set("sessions", b?.sessions ?? []);
+  set("chat", b?.chat ?? []);
+  await put("backup", null);
+  update("settings", { sample: false });
 }
 
 export async function deleteAll() {

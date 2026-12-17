@@ -1,6 +1,7 @@
 import {
   Activity, Bot, Calculator, Cpu, Dumbbell, LayoutGrid, MoreHorizontal, Salad, ScanLine, Settings, ShieldCheck, Target,
   Home,
+  ChartSpline,
   type LucideIcon,
 } from "lucide-react";
 import { lazy, type ComponentType, type LazyExoticComponent } from "react";
@@ -25,6 +26,10 @@ export interface Route {
   screen: LazyExoticComponent<ComponentType<{ params: Record<string, string> }>>;
 }
 
+// the home page is the front door: start fetching it while the app boots when it is the first screen
+const loadWelcome = () => import("../screens/Welcome");
+if (typeof window !== "undefined" && /\/titan\/?$/.test(window.location.pathname)) void loadWelcome();
+
 const S = {
   Today: lazy(() => import("../screens/Today")),
   Calculator: lazy(() => import("../screens/Calculator")),
@@ -40,7 +45,8 @@ const S = {
   Hood: lazy(() => import("../screens/UnderTheHood")),
   Settings: lazy(() => import("../screens/Settings")),
   More: lazy(() => import("../screens/More")),
-  Welcome: lazy(() => import("../screens/Welcome")),
+  Welcome: lazy(loadWelcome),
+  Insights: lazy(() => import("../screens/Insights")),
 };
 
 export const ROUTES: Route[] = [
@@ -50,6 +56,7 @@ export const ROUTES: Route[] = [
   { id: "diet", path: "/diet", title: "Diet", short: "Food", icon: Salad, tab: "food", key: "d", nav: "main", hint: "Meals, macros and foods", screen: S.Diet },
   { id: "train", path: "/train", title: "Train", icon: Dumbbell, tab: "train", key: "w", nav: "main", hint: "Workouts and exercise library", screen: S.Train },
   { id: "coach", path: "/coach", title: "Coach", icon: Bot, tab: "coach", key: "a", nav: "main", hint: "Ask questions, with sources", screen: S.Coach },
+  { id: "insights", path: "/insights", title: "Insights", icon: ChartSpline, tab: "today", key: "i", nav: "insight", hint: "Trend, forecast, measured burn and consistency", parent: "/today", screen: S.Insights },
   { id: "proteins", path: "/proteins", title: "Protein rankings", short: "Proteins", icon: ShieldCheck, tab: "more", key: "r", nav: "insight", hint: "Powders scored and certified", screen: S.Proteins },
   { id: "compare", path: "/proteins/compare", title: "Compare proteins", icon: ShieldCheck, tab: "more", parent: "/proteins", screen: S.Compare },
   { id: "protein", path: "/proteins/:code", title: "Protein", icon: ShieldCheck, tab: "more", parent: "/proteins", screen: S.ProteinDetail },

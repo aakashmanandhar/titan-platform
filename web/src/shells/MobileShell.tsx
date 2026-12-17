@@ -4,6 +4,7 @@ import { haptic } from "../app/platform";
 import { goBack, Link, navigate } from "../app/router";
 import { isTabRoot, TABS, type Route } from "../app/routes";
 import { TitanMark } from "../ui/art";
+import { SampleBanner } from "../ui/SampleBanner";
 import { Ic } from "../ui/core";
 import { usePageMeta } from "../ui/Page";
 
@@ -45,6 +46,7 @@ export function MobileShell({ route, children }: { route: Route; children: React
         </div>
       </header>
 
+      <SampleBanner />
       <main id="main" className="m-content">{children}</main>
 
       <nav className="tabbar chrome" aria-label="Main" style={{ "--i": Math.max(tabIndex, 0), "--show": tabIndex >= 0 ? 1 : 0 } as CSSProperties}>

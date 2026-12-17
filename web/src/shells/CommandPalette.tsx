@@ -1,4 +1,6 @@
-import { CornerDownLeft, Moon, Search, Scale, Sun, Dumbbell, Bot } from "lucide-react";
+import { CornerDownLeft, Moon, Search, Scale, Sun, Dumbbell, Bot, FlaskConical } from "lucide-react";
+import { startSample } from "../domain/sample";
+import { get, leaveSample } from "../store/store";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { ROUTES } from "../app/routes";
@@ -23,6 +25,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       { id: "weigh", label: "Log today's weight", icon: Scale, group: "Actions", run: () => navigate("/today?log=weight") },
       { id: "workout", label: "Start today's workout", icon: Dumbbell, group: "Actions", run: () => navigate("/train") },
       { id: "ask", label: "Ask the coach", icon: Bot, group: "Actions", run: () => navigate("/coach") },
+      get("settings").sample
+        ? { id: "sample", label: "Leave sample mode", icon: FlaskConical, group: "Actions", run: () => void leaveSample() }
+        : { id: "sample", label: "Explore with sample data", icon: FlaskConical, group: "Actions", run: () => void startSample().then(() => navigate("/insights")) },
       { id: "theme", label: theme === "dark" ? "Switch to light mode" : "Switch to dark mode", icon: theme === "dark" ? Sun : Moon, group: "Actions", run: toggleTheme },
     ];
     const all = [...go, ...actions];

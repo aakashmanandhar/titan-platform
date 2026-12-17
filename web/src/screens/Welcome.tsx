@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, Check, ChevronRight, Cpu, Database, Download, Dumbbell, HardDrive, Menu, Moon, ScanLine, ShieldCheck, Sun, Target, Trash2, UserX } from "lucide-react";
+import { ArrowRight, ChartSpline, FlaskConical, Bot, Check, ChevronRight, Cpu, Database, Download, Dumbbell, HardDrive, Menu, Moon, ScanLine, ShieldCheck, Sun, Target, Trash2, UserX } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, navigate } from "../app/router";
 import { ROUTES } from "../app/routes";
@@ -11,6 +11,7 @@ import { MacroBar } from "../ui/Chart";
 import { Button, Ic } from "../ui/core";
 import { ProductImage, Score, typeLabel } from "../ui/Product";
 import { Rings, type RingSpec } from "../ui/Ring";
+import { startSample } from "../domain/sample";
 import { Sheet } from "../ui/Sheet";
 
 // The home page: what Titan is, what it does with which data, and how it is built. It is the first thing a new
@@ -99,6 +100,7 @@ export default function Welcome() {
             <div className="hero-ctas">
               <Button variant="primary" size="lg" block={mobile} onClick={() => open("/calculator")}>Start with your numbers</Button>
               <Button size="lg" block={mobile} onClick={() => open("/proteins")}>Browse protein rankings</Button>
+              <Button variant="ghost" size="lg" block={mobile} icon={FlaskConical} onClick={async () => { await startSample(); navigate("/insights"); }}>Explore with sample data</Button>
             </div>
           </div>
           <div className="hero-visual" aria-label="Example of the Today screen">
@@ -193,6 +195,15 @@ export default function Welcome() {
                 ))}
               </div>
               <Link to="/train" className="bento-link">Open training<ChevronRight size={16} aria-hidden="true" /></Link>
+            </article>
+
+            <article className="bento-card b-insights">
+              <div className="bento-head"><Ic icon={ChartSpline} size={20} className="t-brand" /><h3>Insights from your own logs</h3></div>
+              <p className="muted">Your true weight trend with an 8-week forecast, the calories you actually burn measured from your logs, consistency, training volume and strength, plus plain-language findings. All computed on your device.</p>
+              <div className="insight-chips" aria-label="Example figures from the sample data">
+                <span><b className="num">−0.41</b> kg/week</span><span><b className="num">2,710</b> kcal measured burn</span><span><b className="num">Mar 13</b> goal forecast</span><span><b className="num">+15%</b> squat 1RM</span><span className="is-note">Example figures</span>
+              </div>
+              <Link to="/insights" className="bento-link">Open insights<ChevronRight size={16} aria-hidden="true" /></Link>
             </article>
 
             <article className="bento-card b-coach">

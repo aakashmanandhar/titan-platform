@@ -79,3 +79,25 @@ baseline, R², interval coverage, promotion gate), and the stack. Web lays it ou
 
 Theme, install Titan, export my data (JSON), import, delete all my data (confirmation), sources and licences,
 health disclaimer.
+
+## Home (`/`)
+The front door. Web: hero with an example Today card, live figures from the snapshots, an "Explore" grid linking every
+screen, feature bento with links, privacy, the pipeline in four steps, footer credit. Mobile: the same content stacked,
+with a bottom-sheet menu listing every screen. "Explore with sample data" loads ten weeks of labelled sample history.
+
+## Insights (`/insights`)
+Personal analytics computed on the device (`src/domain/analytics.ts`, unit-tested):
+- trend weight (exponential average), rate with an 80% interval, 8-week forecast band and goal date
+- measured maintenance: intake on fully logged days plus the energy behind the trend's change; can replace the formula in targets
+- plain-language findings (on/off plan, weekend dip, training-week correlation, strength, protein hit rate)
+- body-composition type: nearest NHANES k-means phenotype, same scaling as `ml/titan_ml/phenotypes.py`
+- 12-week consistency heatmap, weekly sets per muscle group against the 10-20 set range, estimated 1RM trend (Epley)
+Web: 12-column grid, forecast span 8 with findings beside it. Mobile: single column; heatmap and charts use fewer ticks.
+
+## Protein market insights (`/proteins?view=market`)
+Protein per 100 g vs Titan score scatter (top 25 highlighted, click or tap twice to open), average score, protein density
+and amino-spiking share by protein type, headline market figures.
+
+## Sample mode
+`src/domain/sample.ts` builds a seeded, believable history. Loading it sets the user's own data aside in IndexedDB;
+"Leave sample mode" (banner on every screen, Settings, ⌘K) restores it. Sample data is always labelled.

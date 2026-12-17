@@ -6,6 +6,7 @@ import { ROUTES, type Route } from "../app/routes";
 import { toggleTheme, useTheme } from "../app/theme";
 import { update, useStore } from "../store/store";
 import { TitanMark } from "../ui/art";
+import { SampleBanner } from "../ui/SampleBanner";
 import { Ic, Segmented } from "../ui/core";
 import { usePageMeta } from "../ui/Page";
 import { Sheet } from "../ui/Sheet";
@@ -50,7 +51,7 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const active = (r: Route) => r.id === route.id || (route.parent && r.path === route.parent) || false;
+  const active = (r: Route) => r.id === route.id || (!route.nav && route.parent && r.path === route.parent) || false;
 
   // focus mode (workout): no sidebar or top bar
   if (route.fullscreen) return <main id="main" className="m-full">{children}</main>;
@@ -109,6 +110,7 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
             </button>
           </div>
         </header>
+        <SampleBanner />
         <main id="main" className="web-content" tabIndex={-1}>
           {children}
         </main>

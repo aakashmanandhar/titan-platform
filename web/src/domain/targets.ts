@@ -37,7 +37,7 @@ export interface Targets {
 }
 
 export function targetsFor(p: Profile, goal: Goal = p.goal, pace: Pace = p.pace): Targets {
-  const t = tdee(person(p));
+  const t = p.tdeeOverride ?? tdee(person(p));
   const b = bmi(p.weightKg, p.heightCm);
   let kcal = t;
   let proteinPerKg = 1.6;

@@ -5,7 +5,8 @@ import { usePlatform } from "../app/platform";
 import { clearCompare, COMPARE_MAX, toggleCompare, useCompare } from "../lib/compare";
 import { usePowderIndex, type PowderSummary } from "../lib/data";
 import { eur } from "../lib/format";
-import { Button, Chip, Disclaimer, EmptyState, Ic, Skeleton, Switch, TextInput } from "../ui/core";
+import { Button, Chip, Disclaimer, EmptyState, Ic, Skeleton, Switch, Tabs, TextInput } from "../ui/core";
+import { ProteinMarket } from "./ProteinMarket";
 import { EmptyArt } from "../ui/art";
 import { Page } from "../ui/Page";
 import { CertBadge, ProductImage, Score, typeLabel } from "../ui/Product";
@@ -69,6 +70,7 @@ export default function Proteins() {
   const idx = usePowderIndex();
   const platform = usePlatform();
   const [f, setF] = useFilters();
+  const view = useQuery().get("view") === "market" ? "market" : "list";
   const [shown, setShown] = useState(PAGE);
   const [sheet, setSheet] = useState(false);
   const compare = useCompare();
@@ -93,6 +95,10 @@ export default function Proteins() {
 
   return (
     <Page title="Protein rankings" subtitle={idx.data ? `${rows.length.toLocaleString()} of ${total.toLocaleString()} powders, scored on protein density, protein quality, sugar and third-party testing.` : "Powders scored on protein density, quality, sugar and third-party testing."} wide>
+      <div className="stack" style={{ "--gap": "var(--s-5)" } as React.CSSProperties}>
+      <Tabs<"list" | "market"> label="Protein views" value={view} onChange={(v) => setQuery({ view: v === "list" ? null : v })}
+        options={[{ value: "list", label: "Rankings" }, { value: "market", label: "Market insights" }]} />
+      {view === "market" ? <ProteinMarket /> : (
       <div className={platform === "mobile" ? "stack" : "proteins"}>
         {platform !== "mobile" && <aside className="filter-side" aria-label="Filters">{filters}</aside>}
         <div className="stack" style={{ minWidth: 0 }}>
@@ -129,6 +135,9 @@ export default function Proteins() {
           {rows.length > shown && <Button block onClick={() => setShown(shown + PAGE * 2)}>Show more ({(rows.length - shown).toLocaleString()} left)</Button>}
           <Disclaimer>Scores use label data from Open Food Facts and are not lab tests. Third-party certification means a programme lists the product; check the batch on the programme's site.</Disclaimer>
         </div>
+      </div>
+
+      )}
       </div>
 
       {compare.length > 0 && (

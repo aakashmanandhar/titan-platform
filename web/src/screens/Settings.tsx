@@ -1,9 +1,10 @@
-import { Download, HardDrive, MonitorSmartphone, Moon, Share, Smartphone, Sun, Trash2, Upload } from "lucide-react";
+import { Download, FlaskConical, HardDrive, MonitorSmartphone, Moon, Share, Smartphone, Sun, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { usePlatform } from "../app/platform";
 import { useInstall } from "../app/pwa";
 import { setPref, useTheme, type ThemePref } from "../app/theme";
-import { deleteAll, exportData, importData, update, useStore } from "../store/store";
+import { deleteAll, exportData, importData, leaveSample, update, useStore } from "../store/store";
+import { startSample } from "../domain/sample";
 import { Badge, Button, Card, Disclaimer, Ic, Segmented, Switch } from "../ui/core";
 import { Page } from "../ui/Page";
 import { Sheet } from "../ui/Sheet";
@@ -84,6 +85,12 @@ export default function Settings() {
               <Button icon={Upload} onClick={() => file.current?.click()}>Import</Button>
               <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
               <Button variant="danger" icon={Trash2} onClick={() => setConfirm(true)}>Delete all my data</Button>
+            </div>
+            <div className="row wrap">
+              {settings.sample
+                ? <Button icon={FlaskConical} onClick={async () => { await leaveSample(); toast("Sample data removed. Your own data is back.", "info"); }}>Leave sample mode</Button>
+                : <Button icon={FlaskConical} onClick={async () => { await startSample(); toast("Sample data loaded. Your own data is set aside until you leave sample mode.", "info"); }}>Explore with sample data</Button>}
+              <span className="small muted">Ten weeks of example weigh-ins, meals and workouts, to see every chart. Your data is kept safe meanwhile.</span>
             </div>
             <Switch label="Send my numbers with coach questions" hint="Lets the coach tailor answers to your weight, goal and targets. Off by default."
               checked={settings.coachConsent} onChange={(v) => update("settings", { coachConsent: v })} />

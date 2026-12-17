@@ -85,7 +85,7 @@ export default function Today() {
             hint={`${targets.proteinPerKg} g per kg · BMI ${bmi(profile.weightKg, profile.heightCm).toFixed(1)}`} />
         </div>
 
-        <Card className="span-8" title="Weight trend" action={<span className="small muted">{range === "1y" ? "Last year" : `Last ${RANGE_DAYS[range]} days`}</span>}>
+        <Card className="span-8" title="Weight trend" action={<Button size="sm" to="/insights">Insights and forecast</Button>}>
           {series.length >= 2 ? (
             <LineChart label="Weight over time in kilograms" height={platform === "mobile" ? 180 : 240}
               series={[{ label: "Weight", color: "var(--brand)", points: series, area: true }]}
