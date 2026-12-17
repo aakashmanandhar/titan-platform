@@ -96,7 +96,7 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
             <span className="local-badge" title="Your profile, logs and chats are stored in this browser only.">
               <Ic icon={HardDrive} size={16} /> Data stays on this device
             </span>
-            <button type="button" className="search-btn" onClick={() => setPalette(true)} aria-label="Search and commands (Ctrl or Command K)">
+            <button type="button" className="search-btn" onClick={() => setPalette(true)} aria-label="Search ⌘K, also Ctrl K">
               <Ic icon={Search} size={18} />
               <span>Search</span>
               <kbd>⌘K</kbd>

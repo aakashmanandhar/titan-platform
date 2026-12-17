@@ -653,3 +653,12 @@ html[data-kb-open] .tabbar { display: none; }
 .table-scroll { overflow-x: auto; }
 .market th[scope="col"] { color: var(--muted); font-weight: 600; }
 .chip.is-static { cursor: default; list-style: none; }
+[data-platform="mobile"] .chips.is-wrap { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+@media (max-width: 400px) {
+  .wo-set { grid-template-columns: 20px 1fr 1fr 48px; gap: var(--s-2); padding: var(--s-2); }
+  .wo-step { grid-template-columns: 32px 1fr 32px; }
+  .wo-done { width: 48px; height: 48px; }
+}
+.install-card { display: grid; gap: var(--s-3); border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+.install { display: flex; align-items: flex-start; gap: var(--s-3); }
+.install-ic { width: 40px; height: 40px; border-radius: var(--r-ctl); background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; flex: none; }

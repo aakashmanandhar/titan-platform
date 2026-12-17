@@ -76,7 +76,7 @@ export default function UnderTheHood() {
       <div className="grid">
         <Card className="span-12" title="Architecture"><Architecture /></Card>
 
-        <div className="span-12 tiles hood-tiles">
+        <div className="span-12 tiles hood-tiles" {...(usePlatform() === "mobile" ? { tabIndex: 0, role: "region", "aria-label": "Platform numbers" } : {})}>
           <MetricTile label="Last data refresh" icon={Database} value={<span className="metric">{age == null ? "…" : age < 48 ? `${age} h` : `${Math.round(age / 24)} d`}</span>}
             hint={meta.data ? `${new Date(meta.data.generated_at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} · ${meta.data.engine ?? "dbt"}` : "Loading"} />
           <MetricTile label="Powders scored" value={<span className="metric">{stats.data?.powders.toLocaleString() ?? "…"}</span>} hint={`${stats.data?.powders_with_price ?? "…"} with a shelf price`} />
@@ -131,7 +131,7 @@ export default function UnderTheHood() {
 
         <Card className="span-12" title="Market by protein type" pad={false}>
           {!market.data ? <Skeleton h={240} /> : (
-            <div className="table-scroll">
+            <div className="table-scroll" tabIndex={0} role="region" aria-label="Market by protein type">
               <table className="kv-table market">
                 <thead><tr><th scope="col">Protein type</th><th scope="col" className="num">Products</th><th scope="col" className="num">Avg score</th><th scope="col" className="num">Avg € / 25 g</th><th scope="col" className="num">Certified</th></tr></thead>
                 <tbody>
@@ -145,7 +145,7 @@ export default function UnderTheHood() {
         </Card>
 
         <Card className="span-12" title="Sources and licences">
-          <ul className="chips">{(meta.data?.sources ?? []).map((s) => <li key={s} className="chip is-static">{s}</li>)}</ul>
+          <ul className="chips is-wrap">{(meta.data?.sources ?? []).map((s) => <li key={s} className="chip is-static">{s}</li>)}</ul>
         </Card>
         <div className="span-12"><Disclaimer>Titan is a portfolio project. Data refreshes are scheduled; figures reflect the last successful run.</Disclaimer></div>
       </div>

@@ -70,7 +70,7 @@ export default function Compare() {
       <Page title="Compare" subtitle="Swipe between products. The best value in each row is marked." back="/proteins">
         <div className="cmp-carousel" role="list">
           {items.map((p) => (
-            <Card key={p.product_code} className="cmp-card" role="listitem">
+            <Card key={p.product_code} as="div" className="cmp-card" role="listitem">
               {head(p)}
               <dl className="cmp-dl">
                 {ROWS.map((r) => {

@@ -119,7 +119,7 @@ export function EmptyState({ art, title, children, action }: { art?: ReactNode; 
   return (
     <div className="empty">
       {art && <div className="empty-art">{art}</div>}
-      <h3 className="title">{title}</h3>
+      <h2 className="title">{title}</h2>
       {children && <p className="muted measure">{children}</p>}
       {action}
     </div>

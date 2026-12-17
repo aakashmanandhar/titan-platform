@@ -1,6 +1,6 @@
 /* Mobile shell: native-feeling nav bar, large titles, bottom tab bar, safe areas, push/pop transitions. */
 
-.mobile { min-height: 100dvh; padding-bottom: calc(var(--tabbar) + var(--safe-bottom)); }
+.mobile { --gutter: var(--s-4); min-height: 100dvh; padding-bottom: calc(var(--tabbar) + var(--safe-bottom)); }
 
 .m-nav {
   position: sticky; top: 0; z-index: var(--z-nav); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;

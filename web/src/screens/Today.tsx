@@ -12,6 +12,7 @@ import { LineChart } from "../ui/Chart";
 import { Badge, Button, Card, Disclaimer, EmptyState, Ic, ListRow, MetricTile, NumberField, Skeleton } from "../ui/core";
 import { EmptyArt } from "../ui/art";
 import { Page } from "../ui/Page";
+import { InstallCard } from "../ui/InstallCard";
 import { RingLegend, Rings, type RingSpec } from "../ui/Ring";
 import { Sheet } from "../ui/Sheet";
 import { toast } from "../ui/Toast";
@@ -47,6 +48,7 @@ export default function Today() {
   return (
     <Page title="Today" subtitle={date} actions={<Button variant={platform === "mobile" ? "ghost" : "primary"} icon={Scale} aria-label="Log weight" onClick={() => setQuery({ log: "weight" })}>{platform === "mobile" ? "" : "Log weight"}</Button>}>
       <div className="grid">
+        {platform === "mobile" && profile.setupDone && <InstallCard />}
         {!profile.setupDone && (
           <Card className="span-12 setup-card">
             <div className="setup">
@@ -71,7 +73,7 @@ export default function Today() {
           </div>
         </Card>
 
-        <div className="span-8 tiles">
+        <div className="span-8 tiles" {...(platform === "mobile" ? { tabIndex: 0, role: "region", "aria-label": "Key numbers" } : {})}>
           <MetricTile label="Weight" icon={Scale} value={<span className="metric">{profile.weightKg.toFixed(1)}</span>} unit="kg"
             delta={change != null ? { text: `${change > 0 ? "+" : ""}${change} kg in ${range}`, tone: "neutral", icon: change > 0 ? TrendingUp : TrendingDown } : undefined}
             hint={change == null ? "Log twice to see a trend" : undefined} />

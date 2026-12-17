@@ -89,7 +89,7 @@ export default function Workout({ params }: { params: Record<string, string> }) 
       </header>
       <div className="wo-progress" aria-hidden="true"><span style={{ transform: `scaleX(${doneCount / totalSets})` }} /></div>
 
-      <main className="wo-body" id="main">
+      <div className="wo-body">
         <div className="wo-ex">
           <span className="label">Exercise {i + 1} of {day.exercises.length}</span>
           <h1 className="display wo-name">{ex.exercise_name}</h1>
@@ -111,7 +111,7 @@ export default function Workout({ params }: { params: Record<string, string> }) 
           </ol>
           {platform !== "mobile" && <figure className="train-map"><MuscleMap primary={ex.primary_muscles} secondary={ex.secondary_muscles} /></figure>}
         </div>
-      </main>
+      </div>
 
       <footer className="wo-foot chrome">
         <Button icon={ChevronLeft} disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Previous exercise" />

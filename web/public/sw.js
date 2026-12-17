@@ -4,7 +4,10 @@
    - Data snapshots (/titan/data/): stale-while-revalidate, so the app opens instantly and refreshes in the background.
    - API calls (/titan/api/): network only. Body-fat estimates and coach questions are never stored. */
 
-const VERSION = "titan-v2";
+// Filled in at build time (vite.config.ts): every hashed asset and the data snapshots, so the whole app works
+// offline after the first visit, not only the screens already opened.
+const PRECACHE = self.__TITAN_PRECACHE || [];
+const VERSION = self.__TITAN_VERSION || "titan-dev";
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const DATA = `${VERSION}-data`;
@@ -14,6 +17,10 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(SHELL)
       .then((c) => c.addAll([BASE, `${BASE}manifest.webmanifest`, `${BASE}icon.svg`]))
+      .then(() => caches.open(ASSETS))
+      .then((c) => c.addAll(PRECACHE.filter((u) => !u.startsWith("data/")).map((u) => BASE + u)))
+      .then(() => caches.open(DATA))
+      .then((c) => c.addAll(PRECACHE.filter((u) => u.startsWith("data/")).map((u) => BASE + u)).catch(() => undefined))
       .then(() => self.skipWaiting()),
   );
 });
@@ -41,7 +48,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(SHELL).then((c) => c.put(BASE, copy));
           return res;
         })
-        .catch(() => caches.match(BASE)),
+        .catch(() => caches.match(BASE, { ignoreVary: true })),
     );
     return;
   }
@@ -49,7 +56,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith(`${BASE}data/`)) {
     event.respondWith(
       caches.open(DATA).then(async (cache) => {
-        const cached = await cache.match(req, { ignoreSearch: true });
+        const cached = await cache.match(req, { ignoreSearch: true, ignoreVary: true });
         const network = fetch(req)
           .then((res) => {
             if (res.ok) cache.put(req, res.clone());
@@ -65,7 +72,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith(`${BASE}assets/`) || /\.(woff2|svg|png|webp|avif|ico)$/.test(url.pathname)) {
     event.respondWith(
       caches.open(ASSETS).then(async (cache) => {
-        const cached = await cache.match(req);
+        const cached = await cache.match(req, { ignoreVary: true });
         if (cached) return cached;
         const res = await fetch(req);
         if (res.ok) cache.put(req, res.clone());
