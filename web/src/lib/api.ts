@@ -1,5 +1,5 @@
-import { rfm } from "./body";
-import type { Sex } from "./energyBalance";
+import { rfm } from "../domain/body";
+import type { Sex } from "../domain/energyBalance";
 
 const API = `${import.meta.env.BASE_URL}api`;
 

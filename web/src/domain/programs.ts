@@ -1,4 +1,4 @@
-import type { Exercise, Food } from "./data";
+import type { Exercise, Food } from "../lib/data";
 import type { Goal } from "./energyBalance";
 
 // Rules-based training split: the goal sets volume and rep ranges, the exercise library fills slots.

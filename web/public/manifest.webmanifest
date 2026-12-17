@@ -1,16 +1,24 @@
 {
-  "name": "Titan",
+  "name": "Titan · Health & body composition",
   "short_name": "Titan",
-  "description": "Protein-powder intelligence, body-composition estimates and an evidence-based coach.",
+  "description": "Ranked protein powders, fat-loss programs, diet and training plans, and an AI coach. Your data stays on your device.",
+  "id": "/titan/",
   "start_url": "/titan/",
   "scope": "/titan/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#F2F5F7",
-  "theme_color": "#F2F5F7",
+  "orientation": "any",
+  "background_color": "#0D1015",
+  "theme_color": "#0D1015",
+  "categories": ["health", "fitness", "lifestyle"],
   "icons": [
-    { "src": "/titan/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/titan/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/titan/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/titan/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/titan/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/titan/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/titan/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/titan/", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Start workout", "url": "/titan/train", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ask the coach", "url": "/titan/coach", "icons": [{ "src": "/titan/icon-192.png", "sizes": "192x192" }] }
   ]
 }

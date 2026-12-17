@@ -1,0 +1,72 @@
+/* Web shell: sidebar (collapses to an icon rail; always a rail on tablets) + top bar + content. */
+
+.web { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100dvh; }
+.web.is-rail { grid-template-columns: var(--rail) minmax(0, 1fr); }
+
+.sidebar {
+  position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--s-4);
+  padding: var(--s-4) var(--s-3); background: var(--surface); border-right: 1px solid var(--line); z-index: var(--z-nav);
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;
+}
+.brand { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-2); border-radius: var(--r-ctl); }
+.brand-name { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.02em; font-variation-settings: "wdth" 110; }
+.side-nav { display: flex; flex-direction: column; gap: var(--s-4); flex: 1; }
+.side-group { display: flex; flex-direction: column; gap: 2px; }
+.side-label { padding: 0 var(--s-3) var(--s-1); font-size: var(--fs-label); color: var(--muted); font-weight: 600; }
+.side-item, .side-collapse {
+  position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: 40px; padding: 0 var(--s-3);
+  border-radius: var(--r-ctl); color: var(--muted); font-weight: 550; font-size: var(--fs-small);
+  transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+.side-item:hover, .side-collapse:hover { background: var(--raised); color: var(--text); }
+.side-item.on { background: var(--brand-soft); color: var(--text); }
+.side-item.on::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+.side-item.on svg { color: var(--brand); }
+.side-text { flex: 1; white-space: nowrap; }
+.side-key { opacity: 0; transition: opacity var(--dur-1) var(--ease); }
+.side-item:hover .side-key, .side-item:focus-visible .side-key { opacity: 1; }
+.side-collapse { width: 100%; text-align: left; }
+
+.is-rail .sidebar { padding-inline: var(--s-2); align-items: center; }
+.is-rail .brand-name, .is-rail .side-text, .is-rail .side-key, .is-rail .side-label { display: none; }
+.is-rail .side-item, .is-rail .side-collapse { justify-content: center; width: 48px; min-height: 44px; padding: 0; }
+.is-rail .side-item.on::before { left: -8px; }
+.is-rail .side-group { align-items: center; }
+.is-rail .side-group + .side-group { border-top: 1px solid var(--line); padding-top: var(--s-3); }
+
+.web-main { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: var(--z-sticky); display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  min-height: var(--topbar); padding: 0 var(--gutter); background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line);
+}
+.topbar-title { font-size: var(--fs-title); font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-tools { display: flex; align-items: center; gap: var(--s-2); }
+.local-badge {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--s-3); border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--good) 10%, transparent); color: var(--good); font-size: var(--fs-label); font-weight: 600; white-space: nowrap;
+}
+.search-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 36px; padding: 0 var(--s-2) 0 var(--s-3); border-radius: var(--r-ctl);
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: var(--fs-small);
+}
+.search-btn:hover { border-color: var(--line-strong); color: var(--text); }
+.web-content { flex: 1; outline: none; }
+.web-content > .page { animation: page-in var(--dur-3) var(--ease); }
+@keyframes page-in { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 1279.98px) {
+  .local-badge { padding: 0; width: 32px; justify-content: center; font-size: 0; gap: 0; }
+  .search-btn span { display: none; }
+}
+@media (max-width: 1023.98px) {
+  .search-btn kbd { display: none; }
+}
+
+/* View Transitions on web: a quick crossfade */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-2); }
+
+/* wide screens: the dashboard adds a column instead of stretching cards */
+@media (min-width: 1920px) {
+  :root { --content-max: 1760px; }
+}

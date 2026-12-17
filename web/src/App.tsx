@@ -1,71 +1,63 @@
-import { Activity, House, MessageCircle, ScanLine, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type ComponentType } from "react";
-import About from "./screens/About";
-import Body from "./screens/Body";
-import Coach from "./screens/Coach";
-import Home from "./screens/Home";
-import Plan from "./screens/Plan";
-import Powders from "./screens/Powders";
+import { Suspense, useEffect } from "react";
+import { usePlatform } from "./app/platform";
+import { navigate, useLocation } from "./app/router";
+import { resolve, ROUTES } from "./app/routes";
+import { MobileShell } from "./shells/MobileShell";
+import { WebShell } from "./shells/WebShell";
+import { EmptyArt } from "./ui/art";
+import { Button, EmptyState, Skeleton } from "./ui/core";
+import { Page } from "./ui/Page";
+import { Toaster } from "./ui/Toast";
 
-export type Route = "home" | "body" | "plan" | "powders" | "coach" | "about";
+function Loading() {
+  return (
+    <div className="page" aria-busy="true" aria-label="Loading">
+      <div className="stack">
+        <Skeleton h={28} w="40%" />
+        <Skeleton h={180} r={16} />
+        <Skeleton h={120} r={16} />
+      </div>
+    </div>
+  );
+}
 
-const TABS: { id: Route; label: string; icon: ComponentType<{ size?: number }> }[] = [
-  { id: "home", label: "Today", icon: House },
-  { id: "body", label: "Body", icon: ScanLine },
-  { id: "plan", label: "Plan", icon: Activity },
-  { id: "powders", label: "Powders", icon: ShieldCheck },
-  { id: "coach", label: "Coach", icon: MessageCircle },
-];
-
-const ROUTES: Route[] = ["home", "body", "plan", "powders", "coach", "about"];
-const fromHash = (): Route => {
-  const h = window.location.hash.replace("#/", "") as Route;
-  return ROUTES.includes(h) ? h : "home";
-};
+function NotFound() {
+  return (
+    <Page title="Not found">
+      <EmptyState art={<EmptyArt kind="search" />} title="This page doesn't exist" action={<Button variant="primary" onClick={() => navigate("/")}>Go to Today</Button>}>
+        The link may be old or mistyped.
+      </EmptyState>
+    </Page>
+  );
+}
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(fromHash);
-  useEffect(() => {
-    const onHash = () => setRoute(fromHash());
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
-  const go = (r: Route) => {
-    if (r !== route) {
-      window.location.hash = `/${r}`;
-      window.scrollTo({ top: 0 });
-    }
-  };
+  const platform = usePlatform();
+  const { path } = useLocation();
+  const found = resolve(path);
+  const route = found?.route ?? ROUTES[0];
 
-  const Screen = { home: Home, body: Body, plan: Plan, powders: Powders, coach: Coach, about: About }[route];
+  // components outside the shell (sheets, toasts) read the platform from <html data-platform>
+  useEffect(() => {
+    document.documentElement.dataset.platform = platform;
+  }, [platform]);
+
+  // the More screen only exists on phones; wider screens have the sidebar
+  useEffect(() => {
+    if (found?.route.id === "more" && platform !== "mobile") navigate("/", { replace: true });
+  }, [found, platform]);
+
+  const Screen = found?.route.screen;
+  const content = (
+    <Suspense fallback={<Loading />}>
+      {Screen ? <Screen key={path} params={found.params} /> : <NotFound />}
+    </Suspense>
+  );
 
   return (
-    <div className="shell">
-      <nav className="rail" aria-label="Main">
-        <div className="brand"><img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />Titan</div>
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} className="rail-link" aria-current={route === id ? "page" : undefined} onClick={() => go(id)}>
-            <Icon size={21} />{label}
-          </button>
-        ))}
-        <button className="rail-link" aria-current={route === "about" ? "page" : undefined} onClick={() => go("about")}>
-          <span style={{ width: 21, textAlign: "center", fontWeight: 700 }}>i</span>How it works
-        </button>
-        <p className="rail-foot">Your measurements stay in this browser.<br />Designed and developed by Aakash Manandhar.</p>
-      </nav>
-
-      <main className="main" id="main">
-        <Screen go={go} />
-      </main>
-
-      <nav className="tabbar" aria-label="Main">
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} className="tab" aria-current={route === id ? "page" : undefined} onClick={() => go(id)}>
-            <Icon size={23} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
+    <>
+      {platform === "mobile" ? <MobileShell route={route}>{content}</MobileShell> : <WebShell route={route}>{content}</WebShell>}
+      <Toaster />
+    </>
   );
 }
