@@ -373,7 +373,7 @@ kbd {
 .wizard-bar.is-first { grid-template-columns: 1fr; }
 
 /* ---------- shared bits ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; padding: 0; }
 [data-platform="mobile"] .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scrollbar-width: none; }
 .search-field { position: relative; display: flex; align-items: center; }
 .search-field > svg { position: absolute; left: var(--s-4); color: var(--muted); pointer-events: none; }
@@ -630,3 +630,26 @@ html[data-kb-open] .tabbar { display: none; }
 .coach.is-mobile .suggest-btn { background: var(--surface); }
 .suggest-btn:hover { border-color: var(--brand); }
 .consent svg { flex: none; margin-top: 2px; }
+
+/* ---------- under the hood ---------- */
+.arch { width: 100%; height: auto; display: block; }
+.arch-col { fill: var(--muted); font-size: 13px; font-weight: 600; }
+.arch-node { fill: var(--raised); stroke: var(--line-strong); stroke-width: 1; }
+.arch-node.is-here { fill: var(--brand-soft); stroke: var(--brand); }
+.arch-label { fill: var(--text); font-size: 13px; font-weight: 550; }
+.arch-note { fill: var(--muted); font-size: 11.5px; }
+.arch-flow { stroke: var(--brand); stroke-width: 1.75; fill: none; stroke-dasharray: 4 4; }
+.arch-arrowhead { fill: var(--brand); }
+.arch-list { list-style: none; padding: 0; display: grid; gap: var(--s-4); }
+.arch-list li { display: flex; gap: var(--s-3); align-items: flex-start; }
+.arch-list .row-sub { white-space: normal; }
+.hood-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1279.98px) { .hood-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.funnel { display: grid; gap: var(--s-3); }
+.funnel-row { display: grid; gap: 6px; }
+.bar-good > span { background: var(--good); } .bar-caution > span { background: var(--caution); } .bar-neutral > span { background: var(--line-strong); }
+.cmp-bars { display: grid; gap: 6px; }
+.bullet { padding-left: 1.1rem; display: grid; gap: 4px; }
+.table-scroll { overflow-x: auto; }
+.market th[scope="col"] { color: var(--muted); font-weight: 600; }
+.chip.is-static { cursor: default; list-style: none; }
