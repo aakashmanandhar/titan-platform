@@ -56,6 +56,7 @@ export interface PowderSummary {
   score_protein_quality: number;
   score_low_sugar: number;
   score_certification: number;
+  img: string | null;
 }
 
 export function usePowderIndex() {

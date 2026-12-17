@@ -81,3 +81,4 @@ table { border-collapse: collapse; }
 }
 .strong { font-weight: 650; color: var(--text); }
 .self-start { align-self: start; }
+.link { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
