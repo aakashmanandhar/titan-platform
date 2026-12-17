@@ -113,6 +113,7 @@ def og_html() -> str:
 def main(out: Path = PUBLIC) -> None:
     (out / "splash").mkdir(parents=True, exist_ok=True)
     (out / "icon.svg").write_text(tile_svg() + "\n")
+    (out / "favicon.svg").write_text(tile_svg() + "\n")  # read by the portfolio's platform menu
     (out / "favicon.svg").write_text(tile_svg() + "\n")  # the portfolio nav loads <platform>/favicon.svg
     with sync_playwright() as p:
         page = p.chromium.launch().new_page()
