@@ -92,6 +92,19 @@ function ranked(foods: FoodItem[], pattern: RegExp | null, groups: readonly stri
 }
 
 export function mealPlanForDay(day: number, kcal: number, proteinG: number, foods: FoodItem[], diet: Diet): Meal[] {
+  const first = buildDay(day, kcal, proteinG, foods, diet);
+  // portions are built per meal; one rescale brings the day within a few percent of the calorie target
+  const got = dayTotals(first).kcal;
+  if (!got) return first;
+  const f = Math.min(1.6, Math.max(0.7, kcal / got));
+  return first.map((m) => {
+    const items = m.items.map((p) => portion(p.food, round5(p.grams * f)));
+    const sum = (k: "kcal" | "protein" | "carbs" | "fat") => +items.reduce((s, p) => s + p[k], 0).toFixed(k === "kcal" ? 0 : 1);
+    return { ...m, items, kcal: sum("kcal"), protein: sum("protein"), carbs: sum("carbs"), fat: sum("fat") };
+  });
+}
+
+function buildDay(day: number, kcal: number, proteinG: number, foods: FoodItem[], diet: Diet): Meal[] {
   const ok = foods.filter((f) => allowed(f, diet));
   return SLOTS.map((slot, i) => {
     const anchors = ranked(ok, slot.anchor, slot.anchorGroups);

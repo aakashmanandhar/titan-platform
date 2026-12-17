@@ -52,6 +52,9 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
 
   const active = (r: Route) => r.id === route.id || (route.parent && r.path === route.parent) || false;
 
+  // focus mode (workout): no sidebar or top bar
+  if (route.fullscreen) return <main id="main" className="m-full">{children}</main>;
+
   return (
     <div className={`web${rail ? " is-rail" : ""}`}>
       <aside className="sidebar chrome" aria-label="Sections">
