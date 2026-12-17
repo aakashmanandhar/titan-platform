@@ -1,6 +1,6 @@
 """Regenerates Titan's brand files in web/public from one mark definition.
 
-Writes icon.svg (favicon), the PWA icons (any + maskable), the iOS touch icon, the iOS splash
+Writes icon.svg and favicon.svg, the PWA icons (any + maskable), the iOS touch icon, the iOS splash
 screens and the social share image (og.png). Run from the web folder after changing the mark:
 
     python scripts/brand_assets.py
@@ -113,6 +113,7 @@ def og_html() -> str:
 def main(out: Path = PUBLIC) -> None:
     (out / "splash").mkdir(parents=True, exist_ok=True)
     (out / "icon.svg").write_text(tile_svg() + "\n")
+    (out / "favicon.svg").write_text(tile_svg() + "\n")  # the portfolio nav loads <platform>/favicon.svg
     with sync_playwright() as p:
         page = p.chromium.launch().new_page()
         # "any" icons: rounded tile with transparent corners; iOS and maskable icons are full squares
