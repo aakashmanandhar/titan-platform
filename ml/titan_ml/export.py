@@ -29,12 +29,25 @@ SHARDS = 64
 INDEX_COLS = [
     "product_code", "product_name", "brand", "protein_type", "titan_score", "cost_per_25g_protein_eur",
     "protein_g_100g", "is_vegan", "certification_status", "flag_amino_spiking", "score_protein_density",
-    "score_protein_quality", "score_low_sugar", "score_certification",
+    "score_protein_quality", "score_low_sugar", "score_certification", "img",
 ]
+OFF_IMAGE_BASE = "https://images.openfoodfacts.org/images/products/"
 FOOD_COLS = ["fdc_id", "food_name", "food_group", "energy_kcal_100g", "protein_g_100g", "fat_g_100g",
              "carbs_g_100g", "protein_g_per_100kcal", "origin", "is_meal_friendly"]
 EXERCISE_COLS = ["exercise_id", "exercise_name", "category", "equipment", "primary_muscles", "secondary_muscles",
                  "is_bodyweight", "is_cardio"]
+
+
+def image_key(url: str | None) -> str | None:
+    """Compact image reference for the index: the path between the Open Food Facts base and the size
+    suffix (e.g. '301/762/042/2003/front_en.12'); the app rebuilds the URL at the size it needs."""
+    if not url or not url.startswith(OFF_IMAGE_BASE):
+        return None
+    key = url[len(OFF_IMAGE_BASE):]
+    for suffix in (".400.jpg", ".200.jpg", ".100.jpg", ".full.jpg", ".jpg"):
+        if key.endswith(suffix):
+            return key[: -len(suffix)]
+    return None
 
 POWDER_COLS = [
     "product_code", "product_name", "brand", "protein_type", "protein_type_source", "image_front_url",
@@ -96,6 +109,8 @@ def run() -> dict:
         it["alternatives"] = neighbours.get(it["product_code"], [])
 
     # 1) compact index for list + search: column names once, rows as arrays
+    for it in items:
+        it["img"] = image_key(it.get("image_front_url"))
     index_rows = [[it[c] for c in INDEX_COLS] for it in items]
     counts["powders_index.json"] = _write("powders_index.json", {"columns": INDEX_COLS, "items": index_rows})
     # 2) per-product detail, sharded so opening a product downloads one small file
