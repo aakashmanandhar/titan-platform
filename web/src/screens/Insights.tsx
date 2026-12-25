@@ -254,4 +254,3 @@ function GoalForm({ initial, onSave }: { initial: number; onSave: (kg: number) =
     </div>
   );
 }
-

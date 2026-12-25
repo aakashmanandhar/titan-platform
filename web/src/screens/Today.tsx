@@ -168,4 +168,3 @@ function LogWeight({ open, onClose, current }: { open: boolean; onClose: () => v
     </Sheet>
   );
 }
-

@@ -130,4 +130,3 @@ export function WebShell({ route, children }: { route: Route; children: ReactNod
     </div>
   );
 }
-

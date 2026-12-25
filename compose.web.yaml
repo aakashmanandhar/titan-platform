@@ -1,6 +1,6 @@
 # Titan on the VPS: docker compose -p titan -f compose.web.yaml up -d --build
 # Two small containers behind the host nginx (same pattern as Aurora and Odyssey):
-#   web  - the built app, served by nginx on 127.0.0.1:8023; forwards /titan/api/ to the api container
+#   web  - the built app, served by unprivileged nginx (host 127.0.0.1:8023 -> container 8080); forwards /titan/api/ to the api container
 #   api  - stateless FastAPI (body-fat model, coach); not published on any host port
 # Data is produced on the Mac (scripts/local_refresh.sh) and copied to /srv/titan by scripts/sync_to_server.sh.
 services:
@@ -11,7 +11,7 @@ services:
     restart: unless-stopped
     depends_on: [api]
     ports:
-      - "127.0.0.1:8023:80"
+      - "127.0.0.1:8023:8080"
     volumes:
       - /srv/titan/data:/srv/titan/data:ro
     mem_limit: 64m
