@@ -99,6 +99,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # dates must not depend on the machine's time zone: run the tests again at the far edge of the clock
+      - run: TZ=Pacific/Kiritimati npm test
       - run: npm run build
 
   terraform:

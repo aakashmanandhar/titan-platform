@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { setQuery, useQuery } from "../app/router";
 import { usePlatform } from "../app/platform";
 import { SCHEME, type PlannedExercise } from "../domain/training";
+import { dayNum, todayNum } from "../domain/analytics";
 import { usePlan } from "../domain/usePlan";
 import { weekday, WEEKDAYS } from "../domain/meals";
 import type { Exercise } from "../lib/data";
@@ -54,7 +55,7 @@ function Program() {
     <div className="grid">
       <Card className="span-4" title="This week" pad={false}>
         {plan.training.map((d) => {
-          const done = sessions.some((s) => s.day === d.name && Date.now() - new Date(`${s.date}T12:00:00`).getTime() < 7 * 86_400_000);
+          const done = sessions.some((s) => s.day === d.name && todayNum() - dayNum(s.date) < 7);
           return (
             <ListRow key={d.index} done={done} title={d.name} subtitle={`${WEEKDAYS[d.weekday]}${d.weekday === wd ? " (today)" : ""} · ${d.focus}`}
               leading={<span className={`day-badge${d.index === day.index ? " is-on" : ""}`}>{WEEKDAYS[d.weekday].slice(0, 2)}</span>}

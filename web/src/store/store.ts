@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Activity, Goal, Sex } from "../domain/energyBalance";
+import { localDate } from "../domain/analytics";
 import { clearAll, getAll, put } from "./idb";
 
 // Everything personal lives in IndexedDB on this device. Values are loaded once before the first render
@@ -37,7 +38,8 @@ export interface Session { id: string; date: string; day: string; durationSec: n
 export interface ChatMessage { id: string; role: "user" | "coach"; text: string; citations?: { n: number; title: string; section: string; source_url: string }[]; flags?: string[]; at: string }
 export interface Settings { sidebarCollapsed: boolean; installDismissed: boolean; range: "7d" | "30d" | "90d" | "1y"; coachConsent: boolean; sample: boolean }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Today in the user's own time zone (not UTC), so late-night and early-morning logs land on the right day. */
+export const today = () => localDate();
 
 export const DEFAULTS = {
   profile: {

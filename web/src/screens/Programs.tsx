@@ -4,7 +4,7 @@ import { usePlatform } from "../app/platform";
 import { project, type Goal } from "../domain/energyBalance";
 import { GOAL_HINT, GOAL_LABEL, PACE, person, targetsFor } from "../domain/targets";
 import { SCHEME } from "../domain/training";
-import { update, useStore, type Diet, type Pace } from "../store/store";
+import { today, update, useStore, type Diet, type Pace } from "../store/store";
 import { Badge, Button, Card, Disclaimer, Ic, ListRow, Segmented } from "../ui/core";
 import { Page } from "../ui/Page";
 import { toast } from "../ui/Toast";
@@ -105,7 +105,7 @@ export default function Programs() {
             <ListRow icon={ScanLine} title="Body projection" subtitle="See the plan week by week as a silhouette and chart" to="/projection" trailing={<Ic icon={ChevronRight} size={18} />} />
             <ListRow icon={Salad} title="This week's meals" subtitle={`${t.kcal.toLocaleString()} kcal and ${t.proteinG} g protein a day`} to="/diet" trailing={<Ic icon={ChevronRight} size={18} />} />
             <ListRow icon={Dumbbell} title="Training program" subtitle={`${profile.trainingDays} days a week · ${profile.equipment === "gym" ? "gym" : "home"}`} to="/train" trailing={<Ic icon={ChevronRight} size={18} />} />
-            <ListRow icon={Calendar} title="Restart the 16 weeks" subtitle={`Started ${new Date(`${profile.programStart}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`} onClick={() => { update("profile", { programStart: new Date().toISOString().slice(0, 10) }); toast("Your 16 weeks start again today."); }} />
+            <ListRow icon={Calendar} title="Restart the 16 weeks" subtitle={`Started ${new Date(`${profile.programStart}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`} onClick={() => { update("profile", { programStart: today() }); toast("Your 16 weeks start again today."); }} />
           </Card>
           {platform !== "mobile" && <Disclaimer />}
         </div>

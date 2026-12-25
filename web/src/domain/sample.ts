@@ -1,6 +1,6 @@
 import type { Exercise } from "../lib/data";
 import type { Profile, Session, SetLog, WeightEntry } from "../store/store";
-import { DAY, dayNum, isoOf } from "./analytics";
+import { DAY, isoOf, todayNum } from "./analytics";
 import { buildTraining, SCHEDULE } from "./training";
 
 // Ten weeks of believable history for exploring Titan without your own data: a steady fat-loss phase with
@@ -20,7 +20,7 @@ function rng(seed: number) {
 const BASE_KG: Record<string, number> = { Legs: 70, Back: 55, Chest: 50, Shoulders: 24, Arms: 14, Calves: 50, Abs: 0 };
 const MEALS = ["Breakfast", "Lunch", "Snack", "Dinner"];
 
-export function makeSample(library: Exercise[], today = dayNum(new Date().toISOString().slice(0, 10))) {
+export function makeSample(library: Exercise[], today = todayNum()) {
   const r = rng(20261217);
   const weeks = 10;
   const start = today - weeks * 7 + 1;

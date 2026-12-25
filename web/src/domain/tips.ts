@@ -1,10 +1,11 @@
+import { dayNum, todayNum } from "./analytics";
 import type { Profile, Session, WeightEntry } from "../store/store";
 import type { Targets } from "./targets";
 
 // The Today coach tip is computed on the device from your own logs (no network). Neutral, practical wording.
 export interface Tip { title: string; body: string; action?: { label: string; to: string } }
 
-const daysAgo = (date: string) => Math.floor((Date.now() - new Date(`${date}T12:00:00`).getTime()) / 86_400_000);
+const daysAgo = (date: string) => todayNum() - dayNum(date);
 
 export function coachTip(p: Profile, t: Targets, weights: WeightEntry[], sessions: Session[], eatenProtein: number): Tip {
   const last = weights[weights.length - 1];

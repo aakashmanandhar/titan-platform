@@ -58,6 +58,16 @@ describe("consistency, strength and correlation", () => {
   });
 });
 
+describe("calendar days", () => {
+  it("map a date to the same whole day number in every time zone", () => {
+    const n = dayNum("2026-12-14");
+    expect(Number.isInteger(n)).toBe(true);
+    expect(isoOf(n)).toBe("2026-12-14");
+    expect((new Date(n * 86_400_000).getUTCDay() + 6) % 7).toBe(0); // a Monday
+    expect(dayNum("2026-12-15") - n).toBe(1);
+  });
+});
+
 describe("phenotype", () => {
   const model = {
     scaler_mean: [0, 18, 0.57], scaler_scale: [1, 3.4, 0.1],

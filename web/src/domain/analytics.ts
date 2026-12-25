@@ -15,8 +15,20 @@ import type { Sex } from "./energyBalance";
 
 export const DAY = 86_400_000;
 export const KCAL_PER_KG = 7700;
-export const dayNum = (iso: string) => Math.round(new Date(`${iso}T12:00:00`).getTime() / DAY);
+// Calendar dates are handled as whole "day numbers" (days since 1970-01-01), independent of time zone:
+// a YYYY-MM-DD string always maps to the same integer, wherever the code runs.
+export const dayNum = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / DAY;
+};
 export const isoOf = (n: number) => new Date(n * DAY).toISOString().slice(0, 10);
+/** The user's own calendar date (local time), as YYYY-MM-DD. */
+export const localDate = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const todayNum = () => dayNum(localDate());
+/** Format a day number for display, without the viewer's time zone shifting it to a neighbouring day. */
+export const fmtDayNum = (n: number, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }) =>
+  new Date(n * DAY).toLocaleDateString(undefined, { ...opts, timeZone: "UTC" });
 
 export interface TrendPoint { day: number; raw?: number; trend: number }
 
@@ -102,7 +114,7 @@ export function measuredMaintenance(intakeByDay: Map<number, number>, trend: Tre
 export interface DayScore { day: number; score: number; meals: number; trained: boolean; planned: boolean }
 
 /** 0-1 score per day: share of planned meals logged, plus the workout on training days. */
-export function consistency(mealsByDate: Record<string, string[]>, sessions: Session[], trainingWeekdays: number[], days = 84, today = dayNum(new Date().toISOString().slice(0, 10))): DayScore[] {
+export function consistency(mealsByDate: Record<string, string[]>, sessions: Session[], trainingWeekdays: number[], days = 84, today = todayNum()): DayScore[] {
   const trainedDays = new Set(sessions.map((s) => dayNum(s.date)));
   const out: DayScore[] = [];
   for (let d = today - days + 1; d <= today; d++) {
@@ -118,7 +130,7 @@ export function consistency(mealsByDate: Record<string, string[]>, sessions: Ses
 }
 
 /** Working sets per body part over the last `days`, from logged sessions. */
-export function weeklySets(sessions: Session[], library: Exercise[], days = 7, today = dayNum(new Date().toISOString().slice(0, 10))): { part: string; sets: number }[] {
+export function weeklySets(sessions: Session[], library: Exercise[], days = 7, today = todayNum()): { part: string; sets: number }[] {
   const cat = new Map(library.map((e) => [e.exercise_id, e.category]));
   const counts = new Map<string, number>();
   for (const s of sessions) {

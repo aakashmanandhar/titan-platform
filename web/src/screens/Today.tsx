@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { setQuery, useQuery } from "../app/router";
 import { usePlatform } from "../app/platform";
 import { bmi } from "../domain/body";
+import { dayNum, fmtDayNum } from "../domain/analytics";
 import { prettyFood } from "../domain/meals";
 import { coachTip } from "../domain/tips";
 import { bodyFatOf, GOAL_LABEL } from "../domain/targets";
@@ -18,8 +19,7 @@ import { Sheet } from "../ui/Sheet";
 import { toast } from "../ui/Toast";
 
 const RANGE_DAYS = { "7d": 7, "30d": 30, "90d": 90, "1y": 365 } as const;
-const dayNum = (d: string) => Math.round(new Date(`${d}T12:00:00`).getTime() / 86_400_000);
-const fmtDay = (n: number) => new Date(n * 86_400_000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const fmtDay = (n: number) => fmtDayNum(n);
 
 export default function Today() {
   const t = useToday();

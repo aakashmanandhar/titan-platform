@@ -2,7 +2,7 @@ import { Activity, Brain, CalendarDays, Dumbbell, Flame, FlaskConical, Gauge, Li
 import { useMemo, useState } from "react";
 import { usePlatform } from "../app/platform";
 import {
-  assignPhenotype, consistency, correlation, dayNum, etaTo, forecast, measuredMaintenance, rateOf, strengthTrend, trendWeight, weeklySets,
+  assignPhenotype, consistency, correlation, dayNum, etaTo, fmtDayNum, forecast, measuredMaintenance, rateOf, strengthTrend, trendWeight, weeklySets,
   type PhenotypeModel,
 } from "../domain/analytics";
 import { tdee } from "../domain/energyBalance";
@@ -21,7 +21,7 @@ import { Sheet } from "../ui/Sheet";
 import { toast } from "../ui/Toast";
 import { BarList, Heatmap } from "../ui/Viz";
 
-const fmtDay = (n: number) => new Date(n * 86_400_000).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+const fmtDay = (n: number) => fmtDayNum(n);
 const signed = (v: number, d = 2) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`;
 
 interface Finding { icon: typeof Lightbulb; title: string; body: string; tone?: "good" | "caution" | "info" }
@@ -217,7 +217,7 @@ export default function Insights() {
           <Heatmap label="Daily consistency over 12 weeks: meals logged and planned workouts done" days={a.days}
             describe={(d) => {
               const x = a.days.find((y) => y.day === d.day)!;
-              return `${new Date(d.day * 86_400_000).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}: ${x.meals} of 4 meals${x.planned ? `, workout ${x.trained ? "done" : "missed"}` : x.trained ? ", extra workout" : ", rest day"} · ${Math.round(x.score * 100)}%`;
+              return `${fmtDayNum(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${x.meals} of 4 meals${x.planned ? `, workout ${x.trained ? "done" : "missed"}` : x.trained ? ", extra workout" : ", rest day"} · ${Math.round(x.score * 100)}%`;
             }} />
         </Card>
 
